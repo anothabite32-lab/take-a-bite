@@ -236,3 +236,7 @@ footer.site a { color: var(--blue-dark); }
 .btn.brand.fb svg { fill: #1877F2; }
 .btn.brand.ap svg { fill: url(#apGrad); }
 .btn.brand.lt svg { fill: #2fbf4a; }
+.btn.coral.logo svg { width: 30px; height: 30px; padding: 5px; background: #fff; border-radius: 50%; box-sizing: border-box; }
+.btn.coral.logo { padding-left: 18px; }
+.btn.coral.logo.ig svg { fill: url(#igGrad); }
+.btn.coral.logo.yt svg { fill: #FF0000; }
