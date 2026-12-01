@@ -226,3 +226,13 @@ footer.site a { color: var(--blue-dark); }
   .work-item .body { padding: 0 22px 22px; }
   nav.top a { margin-left: 14px; font-size: .85rem; }
 }
+
+.card .icon.round { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; }
+.card .icon.art { width: 100%; height: 165px; border-radius: 12px; object-fit: cover; margin-bottom: 16px; }
+.btn.brand { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(44,74,96,.18); }
+.btn.brand svg { width: 22px; height: 22px; }
+.btn.brand.ig svg { fill: url(#igGrad); }
+.btn.brand.yt svg { fill: #FF0000; }
+.btn.brand.fb svg { fill: #1877F2; }
+.btn.brand.ap svg { fill: url(#apGrad); }
+.btn.brand.lt svg { fill: #2fbf4a; }
