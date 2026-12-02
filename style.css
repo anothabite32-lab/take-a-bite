@@ -240,3 +240,10 @@ footer.site a { color: var(--blue-dark); }
 .btn.coral.logo { padding-left: 18px; }
 .btn.coral.logo.ig svg { fill: url(#igGrad); }
 .btn.coral.logo.yt svg { fill: #FF0000; }
+
+.titlerow{display:flex;align-items:center;justify-content:space-between;gap:28px}
+.titlerow h1{margin-bottom:18px}
+.hero-logo{width:240px;height:240px;flex:none;border-radius:50%;box-shadow:0 14px 40px rgba(0,0,0,.28)}
+.band p.contact{margin:22px 0 0;color:var(--ink);font-weight:600}
+.band p.contact a{color:var(--blue-dark);text-decoration:underline}
+@media (max-width:640px){.titlerow{gap:12px}.hero-logo{width:96px;height:96px}}
