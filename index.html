@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -85,14 +85,22 @@
         </div>
         <a class="btn coral" id="askSend" href="mailto:Anotha.bite32@gmail.com?subject=Question%20for%20Ragaa">Send it to Ragaa</a>
         <small id="askHint" class="ask-hint" hidden>Write your question first.</small>
-        <small>Anonymous is fine. We never publish a name without asking. Prefer email? <a href="mailto:Anotha.bite32@gmail.com">Anotha.bite32@gmail.com</a></small>
+        <small>Name and email are optional, so you can leave both blank. We'll still see the address you send from, but we never publish a name without asking.</small>
+        <small class="ask-privacy">Please don't include patient details, photos, or anything that identifies someone's health.</small>
+        <small>Prefer email? <a href="mailto:Anotha.bite32@gmail.com">Anotha.bite32@gmail.com</a></small>
       </div>
     </div>
     <div class="ask sent" id="askSent" hidden>
       <div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <h3>One more tap.</h3>
       <div class="ask-ar" lang="ar" dir="rtl">باقي خطوة واحدة</div>
-      <p>Your email app should have opened with the question ready. Press send there and it reaches us. If nothing opened, email <a href="mailto:Anotha.bite32@gmail.com">Anotha.bite32@gmail.com</a>.</p>
+      <p>Your email app should have opened with your question ready. Press send there and it reaches us.</p>
+      <div class="ask-fallback">
+        <p class="ask-fallback-lead">If nothing opened, it has not sent yet.</p>
+        <p>Send it yourself to <b>Anotha.bite32@gmail.com</b></p>
+        <button class="btn coral" type="button" id="askCopy">Copy my question</button>
+        <small id="askCopyNote" hidden>Copied.</small>
+      </div>
       <a class="ask-again" href="#ask" id="askAgain">Send another one</a>
     </div>
   </div>
@@ -196,15 +204,20 @@
       box = document.getElementById("ask"),
       done = document.getElementById("askSent"),
       hint = document.getElementById("askHint"),
-      again = document.getElementById("askAgain");
+      again = document.getElementById("askAgain"),
+      copy = document.getElementById("askCopy"),
+      copyNote = document.getElementById("askCopyNote");
   if (!q || !send) return;
-  function build() {
+  function bodyText() {
     var lines = ["Question: " + q.value.trim()];
     if (n.value.trim()) lines.push("Name: " + n.value.trim());
     if (e.value.trim()) lines.push("Email: " + e.value.trim());
     lines.push("", "Sent from the Take-a-Bite website.");
+    return lines.join("\n");
+  }
+  function build() {
     send.href = "mailto:" + to + "?subject=" + encodeURIComponent("Question for Ragaa") +
-      "&body=" + encodeURIComponent(lines.join("\n"));
+      "&body=" + encodeURIComponent(bodyText());
   }
   [q, n, e].forEach(function (el) {
     el.addEventListener("input", function () { hint.hidden = true; build(); });
@@ -216,6 +229,23 @@
       box.hidden = true; done.hidden = false;
       done.scrollIntoView({ block: "center", behavior: "smooth" });
     }, 200);
+  });
+  if (copy) copy.addEventListener("click", function () {
+    var text = "To: " + to + "\n\n" + bodyText();
+    function done() { copyNote.textContent = "Copied. Paste it into an email to that address."; copyNote.hidden = false; }
+    function fallback() {
+      var t = document.createElement("textarea");
+      t.value = text; t.setAttribute("readonly", "");
+      t.style.position = "fixed"; t.style.top = "-1000px";
+      document.body.appendChild(t); t.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+      document.body.removeChild(t);
+      if (ok) { done(); } else { copyNote.textContent = "Copy didn't work. The address is printed above."; copyNote.hidden = false; }
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
   });
   again.addEventListener("click", function (ev) {
     ev.preventDefault();
