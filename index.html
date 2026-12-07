@@ -232,20 +232,31 @@
   });
   if (copy) copy.addEventListener("click", function () {
     var text = "To: " + to + "\n\n" + bodyText();
-    function done() { copyNote.textContent = "Copied. Paste it into an email to that address."; copyNote.hidden = false; }
-    function fallback() {
-      var t = document.createElement("textarea");
-      t.value = text; t.setAttribute("readonly", "");
-      t.style.position = "fixed"; t.style.top = "-1000px";
-      document.body.appendChild(t); t.select();
-      var ok = false;
-      try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
-      document.body.removeChild(t);
-      if (ok) { done(); } else { copyNote.textContent = "Copy didn't work. The address is printed above."; copyNote.hidden = false; }
+    function say(msg) { copyNote.textContent = msg; copyNote.hidden = false; }
+    var t = document.createElement("textarea");
+    t.value = text; t.setAttribute("readonly", "");
+    t.style.position = "fixed"; t.style.top = "-1000px";
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    document.body.removeChild(t);
+    if (ok) { say("Copied. Paste it into an email to that address."); return; }
+    if (!(navigator.clipboard && navigator.clipboard.writeText)) {
+      say("Copy didn't work. The address is printed above."); return;
     }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(done, fallback);
-    } else { fallback(); }
+    var settled = false;
+    say("Copying...");
+    navigator.clipboard.writeText(text).then(function () {
+      if (settled) return; settled = true;
+      say("Copied. Paste it into an email to that address.");
+    }, function () {
+      if (settled) return; settled = true;
+      say("Copy didn't work. The address is printed above.");
+    });
+    setTimeout(function () {
+      if (settled) return; settled = true;
+      say("If nothing was copied, select the address above and copy it.");
+    }, 1500);
   });
   again.addEventListener("click", function (ev) {
     ev.preventDefault();
