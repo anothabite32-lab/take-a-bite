@@ -247,3 +247,36 @@ footer.site a { color: var(--blue-dark); }
 .band p.contact{margin:22px 0 0;color:var(--ink);font-weight:600}
 .band p.contact a{color:var(--blue-dark);text-decoration:underline}
 @media (max-width:640px){.titlerow{gap:12px}.hero-logo{width:96px;height:96px}}
+
+/* ---------- questions / suggestions box ---------- */
+.ask{display:grid;grid-template-columns:1fr 1.05fr;gap:36px;margin-top:38px;padding:32px 34px;
+  background:var(--cream);color:var(--ink);border-radius:18px;
+  box-shadow:0 18px 44px rgba(0,0,0,.28)}
+.ask[hidden],.ask.sent[hidden]{display:none!important}
+.ask-badge{display:inline-block;font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;
+  color:var(--coral);border:1.5px solid var(--coral);border-radius:999px;padding:5px 12px}
+.ask h3{font-family:"Fraunces",Georgia,serif;font-size:1.65rem;line-height:1.2;margin:16px 0 6px;color:var(--ink)}
+.ask .ask-ar{font-size:1.25rem;font-weight:700;color:var(--blue-dark);margin-bottom:14px}
+.ask p{color:#4a6478;font-size:.98rem;line-height:1.6;max-width:52ch}
+.ask p a{color:var(--blue-dark);font-weight:600}
+.ask-form{display:flex;flex-direction:column;gap:10px}
+.ask-form label{font-size:.78rem;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue-dark)}
+.ask-form textarea,.ask-form input{width:100%;font-family:"Outfit",system-ui,sans-serif;font-size:.95rem;color:var(--ink);
+  background:#fff;border:1.5px solid #d8cfbc;border-radius:12px;padding:12px 14px;resize:vertical;box-sizing:border-box}
+.ask-form textarea:focus,.ask-form input:focus{outline:2px solid var(--coral);outline-offset:1px}
+.ask-form textarea::placeholder,.ask-form input::placeholder{color:#96a4b0}
+.ask-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ask-form .btn{align-self:flex-start;margin-top:4px;border:0;cursor:pointer;font-family:inherit}
+.ask-form small{color:#6d8291;font-size:.8rem;line-height:1.5}
+.ask-form small a{color:var(--blue-dark);font-weight:600}
+.ask-hint{color:var(--coral)!important;font-weight:700}
+.ask.sent{display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:44px 34px}
+.ask .tick{width:56px;height:56px;border-radius:50%;background:var(--coral);display:grid;place-items:center;margin-bottom:10px}
+.ask .tick svg{width:28px;height:28px}
+.ask.sent p{max-width:52ch}
+.ask-again{margin-top:14px;color:var(--blue-dark);font-weight:600;font-size:.9rem;text-decoration:underline}
+@media (max-width:820px){
+  .ask{grid-template-columns:1fr;gap:22px;padding:26px 22px}
+  .ask-row{grid-template-columns:1fr}
+  .ask h3{font-size:1.35rem}
+}
