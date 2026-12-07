@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=6">
+<link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
 
@@ -68,6 +68,32 @@
       <div>
         <img class="series-logo" src="logo.jpg" alt="Ragaa series logo - 7aqeqaa walla 5ayal">
       </div>
+    </div>
+    <div class="ask" id="ask">
+      <div class="ask-head">
+        <span class="ask-badge">Your turn</span>
+        <h3>Send us a question or a suggestion</h3>
+        <div class="ask-ar" lang="ar" dir="rtl">ابعتلنا سؤال أو اقتراح</div>
+        <p>Got a dental myth you want put on trial, or something you want Ragaa to cover? Send it here. Every one gets read, and the questions we answer can end up in an episode.</p>
+      </div>
+      <div class="ask-form">
+        <label for="askQ">Your question or suggestion</label>
+        <textarea id="askQ" rows="4" maxlength="1200" placeholder="e.g. Is salt water rinsing actually good for my gums?"></textarea>
+        <div class="ask-row">
+          <input id="askName" type="text" placeholder="Your name (optional)" aria-label="Your name, optional">
+          <input id="askEmail" type="email" placeholder="Email (optional)" aria-label="Your email, optional">
+        </div>
+        <a class="btn coral" id="askSend" href="mailto:Anotha.bite32@gmail.com?subject=Question%20for%20Ragaa">Send it to Ragaa</a>
+        <small id="askHint" class="ask-hint" hidden>Write your question first.</small>
+        <small>Anonymous is fine. We never publish a name without asking. Prefer email? <a href="mailto:Anotha.bite32@gmail.com">Anotha.bite32@gmail.com</a></small>
+      </div>
+    </div>
+    <div class="ask sent" id="askSent" hidden>
+      <div class="tick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <h3>One more tap.</h3>
+      <div class="ask-ar" lang="ar" dir="rtl">باقي خطوة واحدة</div>
+      <p>Your email app should have opened with the question ready. Press send there and it reaches us. If nothing opened, email <a href="mailto:Anotha.bite32@gmail.com">Anotha.bite32@gmail.com</a>.</p>
+      <a class="ask-again" href="#ask" id="askAgain">Send another one</a>
     </div>
   </div>
 </section>
@@ -153,5 +179,44 @@
   </div>
 </footer>
 
+<script>
+(function () {
+  var to = "Anotha.bite32@gmail.com";
+  var q = document.getElementById("askQ"),
+      n = document.getElementById("askName"),
+      e = document.getElementById("askEmail"),
+      send = document.getElementById("askSend"),
+      box = document.getElementById("ask"),
+      done = document.getElementById("askSent"),
+      hint = document.getElementById("askHint"),
+      again = document.getElementById("askAgain");
+  if (!q || !send) return;
+  function build() {
+    var lines = ["Question: " + q.value.trim()];
+    if (n.value.trim()) lines.push("Name: " + n.value.trim());
+    if (e.value.trim()) lines.push("Email: " + e.value.trim());
+    lines.push("", "Sent from the Take-a-Bite website.");
+    send.href = "mailto:" + to + "?subject=" + encodeURIComponent("Question for Ragaa") +
+      "&body=" + encodeURIComponent(lines.join("\n"));
+  }
+  [q, n, e].forEach(function (el) {
+    el.addEventListener("input", function () { hint.hidden = true; build(); });
+  });
+  build();
+  send.addEventListener("click", function (ev) {
+    if (!q.value.trim()) { ev.preventDefault(); hint.hidden = false; q.focus(); return; }
+    setTimeout(function () {
+      box.hidden = true; done.hidden = false;
+      done.scrollIntoView({ block: "center", behavior: "smooth" });
+    }, 200);
+  });
+  again.addEventListener("click", function (ev) {
+    ev.preventDefault();
+    q.value = ""; n.value = ""; e.value = "";
+    done.hidden = true; box.hidden = false; build();
+    q.focus();
+  });
+})();
+</script>
 </body>
 </html>
