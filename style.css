@@ -284,6 +284,19 @@ footer.site a { color: var(--blue-dark); }
 .ask-fallback small{display:block;margin-top:8px;color:#6d8291;font-size:.8rem}
 .ask-fallback small[hidden]{display:none!important}
 
+.creds{margin-top:34px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);
+  display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 18px}
+.creds-label{font-size:.72rem;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.62)}
+.creds-list{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0;padding:0;list-style:none}
+.creds-list li{font-size:.92rem;color:#d5e2ea}
+.creds-list a{color:#fff;font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.creds-list a:hover{color:var(--coral)}
+@media (max-width:640px){
+  .creds{margin-top:26px;padding-top:16px;gap:6px 12px}
+  .creds-label{letter-spacing:1.1px;font-size:.68rem}
+  .creds-list li{font-size:.88rem}
+}
+
 @media (max-width:820px){
   .ask{grid-template-columns:1fr;gap:22px;padding:26px 22px}
   .ask-row{grid-template-columns:1fr}
