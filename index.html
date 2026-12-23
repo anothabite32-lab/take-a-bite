@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Outfit:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=13">
+<script>try{if(localStorage.getItem("tab-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
 </head>
 <body>
 
@@ -20,8 +21,23 @@
     <nav class="top">
       <a href="#ragaa">Ragaa</a>
       <a href="#learn">Learn</a>
+      <a href="#facts">Education</a>
       <a href="portfolio.html">About the founder</a>
     </nav>
+    <div class="cluster">
+      <details class="menu">
+        <summary>Menu</summary>
+        <nav class="drawer">
+          <a href="#ragaa">Ragaa</a>
+          <a href="#learn">Learn</a>
+          <a href="#facts">Education</a>
+          <a href="portfolio.html">About the founder</a>
+        </nav>
+      </details>
+      <button class="theme-sw" id="themeSw" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+        <span class="theme-knob"></span>
+      </button>
+    </div>
   </div>
 </header>
 
@@ -135,6 +151,144 @@
         <h3>Ragaa (<span lang="ar">رجاء</span>): Fact or Fiction</h3>
         <p>Our newest series, in Arabic (<span lang="ar">حقيقة أم خيال</span>): common dental myths debunked with expert-led, accessible answers. <a href="https://youtube.com/@take-a-bite1?si=Tfz0RRE8Q1NLPU2B" rel="noopener">Watch on YouTube</a> · <a href="https://www.instagram.com/takeabite_now?gwpx=ZjZoenRtdTk2eGw%3D%3D&amp;utm_source=qr" rel="noopener">Follow on Instagram</a>.</p>
       </div>
+    </div>
+  </div>
+</section>
+
+<section class="block facts-sec" id="facts">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="eyebrow">Education</div>
+      <h2>Ten things worth knowing</h2>
+      <p>The short version of what the series keeps coming back to, with the numbers left in. Tap a card to read it.</p>
+    </div>
+    <div class="facts-grid">
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">01</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">01</div>
+            <h3>Almost all of it is preventable</h3>
+            <p>Untreated tooth decay is the most common health condition in the world, and most oral problems can be prevented or caught early. The daily routine is not a warm-up for treatment. It is the treatment.</p>
+          </div>
+        </div>
+      </article>
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">02</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">02</div>
+            <h3>Two minutes, twice a day</h3>
+            <p>Brush twice a day with fluoride toothpaste of 1000 to 1500 ppm, for about two minutes. The least exciting point on this list, and the best supported. Check the ppm on the tube once, then stop thinking about it.</p>
+          </div>
+        </div>
+      </article>
+      <article class="fact fact-act">
+        <div class="fact-tag">Ask us</div>
+        <div class="fact-num">03</div>
+        <h3>Ever had a health concern you wanted to talk about?</h3>
+        <p>Something you wanted to speak to someone about, or a topic you want a channel to cover? Contact us.</p>
+        <a class="btn coral" href="https://www.instagram.com/takeabite_now?evlk=ZjZoenRtdTk2eGw%3D&amp;utm_source=qr" rel="noopener">Contact us on Instagram</a>
+      </article>
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">04</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">04</div>
+            <h3>Spit, don&#x27;t rinse</h3>
+            <p>Most of us were taught the opposite. After brushing, spit out the extra toothpaste and do not rinse. The fluoride stays on the tooth and keeps working. That is the whole change, and it costs nothing.</p>
+          </div>
+        </div>
+      </article>
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">05</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">05</div>
+            <h3>Ten percent is the sugar line</h3>
+            <p>The WHO keeps free sugars under 10% of total energy intake, and under 5%, about six teaspoons a day, for more benefit. Sweet drinks between meals do most of the damage. A number beats a vague rule.</p>
+          </div>
+        </div>
+      </article>
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">06</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">06</div>
+            <h3>Bleeding gums are a message</h3>
+            <p>Bleeding is usually early gum disease, and it usually turns around with gentle brushing along the gum line and a professional clean. If it keeps bleeding, get it looked at while it is still the easy kind.</p>
+          </div>
+        </div>
+      </article>
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">07</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">07</div>
+            <h3>Gums and blood sugar are one story</h3>
+            <p>In people with diabetes, treating gum disease lowered HbA1c by 0.43 percentage points three to four months later. The mouth is not a separate system from the rest of you.</p>
+          </div>
+        </div>
+      </article>
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">08</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">08</div>
+            <h3>Smoking is the gum risk you can remove</h3>
+            <p>Tobacco is one of the two main risk factors for gum disease, and it is the one fully in your hands. Stopping is the most direct thing a smoker can do for their mouth.</p>
+          </div>
+        </div>
+      </article>
+      <article class="fact fact-act">
+        <div class="fact-tag">Storytelling</div>
+        <div class="fact-num">09</div>
+        <h3>Oral health is the gateway</h3>
+        <p>Oral health is the gateway to physical and overall health. Learning something new is easy. Unlearning wrong information, and learning what is right, takes storytelling. Join me.</p>
+        <a class="btn coral" href="https://www.storytime.you/" rel="noopener">STORYTIME</a>
+      </article>
+      <article class="fact" role="button" tabindex="0" aria-pressed="false">
+        <div class="fact-flip">
+          <div class="fact-face fact-front">
+            <div class="fact-num">10</div>
+            <div class="fact-front-rule"></div>
+            <div class="fact-hint">Tap to read</div>
+          </div>
+          <div class="fact-face fact-back">
+            <div class="fact-num">10</div>
+            <h3>Fluoride varnish, applied by a professional</h3>
+            <p>Varnish painted on by a dental professional cut new decay by 43% in permanent teeth and 37% in baby teeth across 22 trials. It takes minutes. Worth asking about, especially for children.</p>
+          </div>
+        </div>
+      </article>
     </div>
   </div>
 </section>
@@ -269,6 +423,44 @@
     q.value = ""; n.value = ""; e.value = "";
     done.hidden = true; box.hidden = false; build();
     q.focus();
+  });
+})();
+</script>
+<script>
+(function () {
+  var root = document.documentElement, sw = document.getElementById("themeSw");
+  function paint(t) {
+    root.setAttribute("data-theme", t);
+    if (sw) sw.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+  }
+  paint(root.getAttribute("data-theme") === "dark" ? "dark" : "light");
+  if (sw) sw.addEventListener("click", function () {
+    var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    paint(next);
+    try { localStorage.setItem("tab-theme", next); } catch (e) {}
+  });
+
+  var menu = document.querySelector("details.menu");
+  if (menu) {
+    Array.prototype.forEach.call(menu.querySelectorAll(".drawer a"), function (a) {
+      a.addEventListener("click", function () { menu.open = false; });
+    });
+    document.addEventListener("click", function (ev) {
+      if (menu.open && !menu.contains(ev.target)) menu.open = false;
+    });
+  }
+
+  Array.prototype.forEach.call(document.querySelectorAll('.fact[role="button"]'), function (card) {
+    function flip() {
+      var on = card.classList.toggle("flipped");
+      card.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    card.addEventListener("click", flip);
+    card.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter" || ev.key === " " || ev.key === "Spacebar") {
+        ev.preventDefault(); flip();
+      }
+    });
   });
 })();
 </script>
