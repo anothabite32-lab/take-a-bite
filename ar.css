@@ -1,0 +1,92 @@
+/* =====================================================================
+   Take-a-Bite: Arabic edition (ar.html) + the language pill.
+   Loaded by both index.html (for .lang) and ar.html. Everything that
+   changes the layout is scoped to html[dir="rtl"], so the English page
+   only picks up the .lang pill.
+   ===================================================================== */
+
+/* ---------- language pill: Menu | theme switch | العربية ---------- */
+.lang {
+  display: inline-flex; align-items: center; justify-content: center;
+  height: 27px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--cream); background: var(--white);
+  color: var(--blue-dark); font-weight: 700; font-size: .82rem;
+  text-decoration: none; white-space: nowrap; flex: none; line-height: 1;
+}
+.lang:hover { background: var(--cream); color: var(--coral); }
+html[data-theme="dark"] .lang { background: #18242f; border-color: #2b3a47; color: #cfe0ee; }
+html[data-theme="dark"] .lang:hover { background: #22303c; color: var(--coral); }
+
+/* ---------- Arabic type ---------- */
+html[lang="ar"] body {
+  font-family: "IBM Plex Sans Arabic", "Outfit", "Segoe UI", system-ui, sans-serif;
+  line-height: 1.85;
+}
+html[lang="ar"] h1, html[lang="ar"] h2, html[lang="ar"] h3,
+html[lang="ar"] .brand b, html[lang="ar"] .quote {
+  font-family: "Cairo", "IBM Plex Sans Arabic", "Outfit", sans-serif;
+  letter-spacing: 0; line-height: 1.5;
+}
+html[lang="ar"] input, html[lang="ar"] textarea, html[lang="ar"] button { font-family: inherit; }
+
+/* Arabic does not take letter-spacing or uppercase */
+html[lang="ar"] .eyebrow, html[lang="ar"] .hero .eyebrow, html[lang="ar"] .section-head .eyebrow,
+html[lang="ar"] .badge, html[lang="ar"] .ask-badge, html[lang="ar"] .ask-form label,
+html[lang="ar"] .creds-label, html[lang="ar"] .weekly-eyebrow,
+html[lang="ar"] .fact-hint, html[lang="ar"] .fact-tag, html[lang="ar"] .fact-num {
+  letter-spacing: 0; text-transform: none;
+}
+
+/* sizes tuned for Arabic, which sets wider than the Latin faces */
+html[lang="ar"] .hero h1 { font-size: 2.55rem; max-width: 22ch; line-height: 1.35; }
+html[lang="ar"] .hero p.lede { font-size: 1.1rem; line-height: 1.95; }
+html[lang="ar"] .section-head h2 { font-size: 1.9rem; }
+html[lang="ar"] .ragaa h2 { font-size: 2.05rem; }
+html[lang="ar"] .fact-back h3, html[lang="ar"] .fact-act h3 { font-size: 1.05rem; }
+html[lang="ar"] .fact-back p, html[lang="ar"] .fact-act p { font-size: .9rem; line-height: 1.8; }
+html[lang="ar"] .fact-hint { font-size: .74rem; }
+html[lang="ar"] .btn { font-size: .98rem; }
+html[lang="ar"] footer.site { line-height: 2; }
+
+/* the two English subtitle lines kept from the English page */
+html[lang="ar"] .ar[lang="en"], html[lang="ar"] .ask-ar[lang="en"] {
+  font-family: "Fraunces", "Outfit", Georgia, serif;
+  direction: ltr; text-align: right; letter-spacing: .2px;
+}
+
+/* ---------- RTL layout fixes ---------- */
+html[dir="rtl"] nav.top a { margin-left: 0; margin-right: 22px; }
+@media (max-width: 720px) {
+  html[dir="rtl"] nav.top a { margin-right: 14px; }
+}
+html[dir="rtl"] .ragaa .ar { text-align: right; }
+html[dir="rtl"] .ragaa ul.topics li { padding-left: 0; padding-right: 30px; }
+html[dir="rtl"] .ragaa ul.topics li::before { left: auto; right: 4px; }
+html[dir="rtl"] .quote {
+  border-left: 0; border-right: 5px solid var(--coral);
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+html[dir="rtl"] .fact { text-align: right; }
+html[dir="rtl"] .ask-fallback { text-align: right; }
+html[dir="rtl"] .menu summary::after { transform: rotate(45deg) translateY(-1px); }
+
+@media (max-width: 640px) {
+  html[lang="ar"] .hero h1 { font-size: 2.05rem; }
+  html[lang="ar"] .hero p.lede { font-size: 1.02rem; }
+  html[lang="ar"] .section-head h2 { font-size: 1.6rem; }
+  html[lang="ar"] .ragaa h2 { font-size: 1.75rem; }
+}
+
+/* ---------- narrow header: fit brand + Menu + switch + language pill ---------- */
+@media (max-width: 460px) {
+  header.site .wrap { padding-left: 16px; padding-right: 16px; }
+  header.site .brand { gap: 8px; }
+  header.site .brand img.logo { width: 36px; height: 36px; }
+  header.site .brand b { font-size: .98rem; }
+  header.site .brand small { display: none; }
+  .cluster { gap: 6px; }
+  .menu summary { padding: 7px 10px; font-size: .85rem; }
+  .lang { padding: 0 9px; font-size: .76rem; height: 25px; }
+  .theme-sw { width: 44px; height: 25px; }
+  .theme-knob { width: 17px; height: 17px; }
+}
