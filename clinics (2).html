@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clinics - Take-a-Bite</title>
+<meta name="description" content="Chairside tools for dental clinics: a written quote, a three-question risk check, and aftercare sheets, one link each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@600;700&family=Outfit:wght@400;600;700;800&family=Cairo:wght@600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="ar.css?v=1">
+<link rel="stylesheet" href="clinics.css?v=3">
+<script>try{if(localStorage.getItem("tab-theme")==="dark"){document.documentElement.setAttribute("data-theme","dark");}}catch(e){}</script>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap">
+    <a class="brand" href="index.html">
+      <img class="logo" src="logo.jpg" alt="Take-a-Bite logo">
+      <span><b>Take-a-Bite</b><small><span class="i18n-en">Science, made experiential</span><span class="i18n-ar">العلم بالتجربة</span></small></span>
+    </a>
+    <nav class="top">
+      <a href="index.html#ragaa"><span class="i18n-en">Ragaa</span><span class="i18n-ar">رجاء</span></a>
+      <a href="index.html#learn"><span class="i18n-en">Learn</span><span class="i18n-ar">تعلّم</span></a>
+      <a href="explainer.html"><span class="i18n-en">Explainer</span><span class="i18n-ar">السهل منه</span></a>
+      <a href="clinics.html"><span class="i18n-en">Clinics</span><span class="i18n-ar">العيادات</span></a>
+      <a href="portfolio.html"><span class="i18n-en">About the founder</span><span class="i18n-ar">عن المؤسس</span></a>
+    </nav>
+    <div class="cluster">
+      <details class="menu">
+        <summary><span class="i18n-en">Menu</span><span class="i18n-ar">القائمة</span></summary>
+        <nav class="drawer">
+          <a href="index.html#ragaa"><span class="i18n-en">Ragaa</span><span class="i18n-ar">رجاء</span></a>
+          <a href="index.html#learn"><span class="i18n-en">Learn</span><span class="i18n-ar">تعلّم</span></a>
+          <a href="explainer.html"><span class="i18n-en">Explainer</span><span class="i18n-ar">السهل منه</span></a>
+          <a href="clinics.html"><span class="i18n-en">Clinics</span><span class="i18n-ar">العيادات</span></a>
+          <a href="portfolio.html"><span class="i18n-en">About the founder</span><span class="i18n-ar">عن المؤسس</span></a>
+        </nav>
+      </details>
+      <button class="theme-sw" id="themeSw" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+        <span class="theme-knob"></span>
+      </button>
+      <a class="lang" id="langPill" href="clinics.html?lang=ar" hreflang="ar" lang="ar">العربية</a>
+    </div>
+  </div>
+</header>
+
+<main class="cl-main" id="main">
+
+  <div class="cl-bar">
+    <button class="cl-clinic" id="clinicBtn" type="button" aria-haspopup="true" aria-expanded="false">
+      <span class="cl-av" id="clinicAv">--</span>
+      <span class="cl-cmeta">
+        <span class="cl-cname" id="clinicName">Choose a clinic</span>
+        <span class="cl-ccode" id="clinicCode">Clinics</span>
+      </span>
+      <svg class="cl-lock" id="clinicLock" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="4" y="10" width="16" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+      <svg class="cl-caret" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+    </button>
+    <button class="cl-lang" id="langBtn" type="button">العربية</button>
+  </div>
+
+  <div class="cl-panel" id="clinicPanel" hidden>
+    <input class="cl-search" id="clinicSearch" type="search" autocomplete="off" placeholder="Search by clinic, area or code">
+    <ul class="cl-list" id="clinicList"></ul>
+    <details class="cl-unl" id="unlBox">
+      <summary id="unlSum">Use an unlisted clinic</summary>
+      <div style="margin-top:10px">
+        <label class="field"><span id="lblUnlName">Clinic name</span><input id="unlName" type="text" autocomplete="off" placeholder="Clinic name"></label>
+        <label class="field"><span id="lblUnlWa">WhatsApp number</span><input id="unlWa" type="tel" autocomplete="off" placeholder="201234567890"></label>
+        <div class="cl-grid2">
+          <label class="field"><span id="lblUnlArea">Area</span><input id="unlArea" type="text" autocomplete="off" placeholder="Nasr City"></label>
+          <label class="field"><span id="lblUnlCity">City</span><input id="unlCity" type="text" autocomplete="off" placeholder="Cairo"></label>
+        </div>
+        <button class="btn btn-primary btn-sm" id="unlMake" type="button">Create clinic link</button>
+        <div class="cl-msg" id="unlMsg"></div>
+      </div>
+    </details>
+  </div>
+
+  <div class="cl-note" id="clinicNote" hidden></div>
+
+  <nav class="cl-tabs" id="tabs">
+    <a class="cl-tab" data-tab="quote" href="#quote">Quote</a>
+    <a class="cl-tab" data-tab="risk" href="#risk">Risk check</a>
+    <a class="cl-tab" data-tab="aftercare" href="#aftercare">Aftercare</a>
+  </nav>
+
+  <div id="view"></div>
+
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span class="i18n-en">Take-a-Bite - founded by Kiro (KT) at Ain Shams University.<br>
+    Content is educational and is not a substitute for professional dental advice.</span>
+    <span class="i18n-ar">Take-a-Bite - أسسها Kiro (KT) في جامعة عين شمس.<br>
+    المحتوى تعليمي وليس بديلاً عن استشارة طبيب الأسنان.</span>
+  </div>
+</footer>
+
+<script>
+window.TAB_CLINICS_FALLBACK = {
+  "version": "1.0.0",
+  "currency": "EGP",
+  "fee_policy": {
+    "model": "post_treatment_success_fee",
+    "amount_egp": 15,
+    "applies_when": "patient_pays_or_completes_treatment"
+  },
+  "clinics": [
+    {
+      "code": "PA01",
+      "name_en": "Dr. Peter Albair Dental Clinic",
+      "name_ar": "عيادة د. بيتر ألبير للأسنان",
+      "area": "Ard El Golf",
+      "city": "Nasr City, Cairo",
+      "whatsapp": "201286053619",
+      "instapay_handle": "drpeteralbair@instapay",
+      "verified": true,
+      "locked_default": true
+    },
+    {
+      "code": "HL02",
+      "name_en": "Korba Smile Studio (Sample)",
+      "name_ar": "استوديو الكوربة للأسنان (نموذج)",
+      "area": "Korba",
+      "city": "Heliopolis, Cairo",
+      "whatsapp": "201000000002",
+      "instapay_handle": "sample.korba@instapay",
+      "verified": false,
+      "locked_default": false
+    },
+    {
+      "code": "NC03",
+      "name_en": "Fifth Settlement Implant Care (Sample)",
+      "name_ar": "رعاية زراعة الأسنان التجمع الخامس (نموذج)",
+      "area": "Fifth Settlement",
+      "city": "New Cairo, Cairo",
+      "whatsapp": "201000000003",
+      "instapay_handle": "sample.newcairo@instapay",
+      "verified": false,
+      "locked_default": false
+    },
+    {
+      "code": "MD04",
+      "name_en": "Degla Family Dental (Sample)",
+      "name_ar": "دجلة لطب الأسنان (نموذج)",
+      "area": "Degla",
+      "city": "Maadi, Cairo",
+      "whatsapp": "201000000004",
+      "instapay_handle": "sample.maadi@instapay",
+      "verified": false,
+      "locked_default": false
+    },
+    {
+      "code": "AX05",
+      "name_en": "Stanley Bay Dental Center (Sample)",
+      "name_ar": "مركز ستانلي للأسنان (نموذج)",
+      "area": "Stanley",
+      "city": "Alexandria",
+      "whatsapp": "201000000005",
+      "instapay_handle": "sample.alex@instapay",
+      "verified": false,
+      "locked_default": false
+    }
+  ]
+};
+</script>
+<script src="clinics.js?v=2"></script>
+</body>
+</html>
