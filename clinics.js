@@ -377,7 +377,7 @@
       u.hash = location.hash && /^#(i=|u=)/.test(location.hash) ? '' : location.hash;
       history.replaceState(null, '', u.toString());
     } catch (e) {}
-    paintBar(); paintNote(); closePanel();
+    paintBar(); paintNote(); paintAccount(); closePanel();
     render();
   }
 
@@ -475,7 +475,7 @@
     pill.setAttribute('hreflang', lang === 'ar' ? 'en' : 'ar');
     pill.setAttribute('lang', lang === 'ar' ? 'en' : 'ar');
     var u = new URL(location.href);
-    if (lang === 'ar') u.searchParams.set('lang', 'ar'); else u.searchParams.delete('lang');
+    if (lang === 'ar') u.searchParams.delete('lang'); else u.searchParams.set('lang', 'ar');
     pill.href = u.pathname + u.search + u.hash;
     $('#langBtn').textContent = lang === 'ar' ? 'English' : 'العربية';
     $$('.cl-tab').forEach(function (a) {
@@ -1201,6 +1201,31 @@
   T.en.inv_bad = 'This invoice link is damaged or was cut short. Ask the clinic for a new one.';
   T.ar.inv_bad = 'رابط الفاتورة تالف أو مبتور. اطلب من العيادة رابطاً جديداً.';
 
+  T.en.acct_title = 'Your clinic on this device';
+  T.ar.acct_title = '\u0639\u064a\u0627\u062f\u062a\u0643 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632';
+  T.en.acct_edit = 'Edit details'; T.ar.acct_edit = '\u0639\u062f\u0651\u0644 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a';
+  T.en.acct_save = 'Save changes'; T.ar.acct_save = '\u0627\u062d\u0641\u0637 \u0627\u0644\u062a\u063a\u064a\u064a\u0631\u0627\u062a';
+  T.en.acct_cancel = 'Cancel'; T.ar.acct_cancel = '\u0625\u0644\u063a\u0627\u0621';
+  T.en.acct_forget = 'Forget this clinic on this device';
+  T.ar.acct_forget = '\u0627\u0646\u0633\u064e \u0647\u0630\u0647 \u0627\u0644\u0639\u064a\u0627\u062f\u0629 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632';
+  T.en.acct_forget_q = 'Remove this clinic and its quote history from this device? The link you shared keeps working for other people.';
+  T.ar.acct_forget_q = '\u0625\u0632\u0627\u0644\u0629 \u0647\u0630\u0647 \u0627\u0644\u0639\u064a\u0627\u062f\u0629 \u0648\u0633\u062c\u0644 \u0639\u0631\u0648\u0636\u0647\u0627 \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632\u061f \u0627\u0644\u0631\u0627\u0628\u0637 \u0627\u0644\u0630\u064a \u0634\u0627\u0631\u0643\u062a\u0647 \u064a\u0628\u0642\u0649 \u0639\u0627\u0645\u0644\u0627\u064b \u0644\u0644\u0622\u062e\u0631\u064a\u0646.';
+  T.en.acct_ledger = 'Quotes made on this device';
+  T.ar.acct_ledger = '\u0639\u0631\u0648\u0636 \u0623\u0646\u0634\u0626\u062a \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632';
+  T.en.acct_saved = 'Saved.'; T.ar.acct_saved = '\u062a\u0645 \u0627\u0644\u062d\u0641\u0638.';
+  T.en.risk_band_t = 'Where this sits';
+  T.ar.risk_band_t = '\u0645\u0648\u0642\u0639 \u0627\u0644\u062d\u0627\u0644\u0629';
+  T.en.risk_band_note = 'A reading aid on the ADA risk categories, not a colour scheme published by the ADA or the WHO.';
+  T.ar.risk_band_note = '\u0645\u0633\u0627\u0639\u062f\u0629 \u0642\u0631\u0627\u0621\u0629 \u0639\u0644\u0649 \u0641\u0626\u0627\u062a \u0627\u0644\u062e\u0637\u0631 \u0644\u062f\u0649 ADA\u060c \u0648\u0644\u064a\u0633\u062a \u062a\u062f\u0631\u062c\u0627\u064b \u0644\u0648\u0646\u064a\u0627\u064b \u062a\u0646\u0634\u0631\u0647 ADA \u0623\u0648 WHO.';
+  T.en.risk_review = 'Follow-up';
+  T.ar.risk_review = '\u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629';
+  T.en.risk_review_val = 'every 3 to 12 months, shorter with higher risk';
+  T.ar.risk_review_val = '\u0643\u0644 3 \u0625\u0644\u0649 12 \u0634\u0647\u0631\u0627\u064b\u060c \u0648\u0623\u0642\u0635\u0631 \u0643\u0644\u0645\u0627 \u0632\u0627\u062f \u0627\u0644\u062e\u0637\u0631';
+  T.en.risk_short = '3 months'; T.ar.risk_short = '3 \u0634\u0647\u0648\u0631';
+  T.en.risk_long = '12 months'; T.ar.risk_long = '12 \u0634\u0647\u0631\u0627\u064b';
+  T.en.risk_src = 'Risk bands: ADA Caries Risk Assessment forms (low, moderate, high). Interval: EFP S3 clinical practice guideline, 2022, supportive periodontal care at 3 to 12 months, tailored to the risk profile. The ADA and the WHO publish no colour scheme and no fixed recall interval by risk band. Your dentist sets the date, and a visit your dentist has already booked is not to be skipped.';
+  T.ar.risk_src = '\u0641\u0626\u0627\u062a \u0627\u0644\u062e\u0637\u0631: \u0646\u0645\u0627\u0630\u062c \u062a\u0642\u064a\u064a\u0645 \u062e\u0637\u0631 \u0627\u0644\u062a\u0633\u0648\u0633 \u0644\u062f\u0649 ADA (\u0645\u0646\u062e\u0641\u0636\u060c \u0645\u062a\u0648\u0633\u0637\u060c \u0645\u0631\u062a\u0641\u0639). \u0627\u0644\u0645\u062f\u0629: \u062f\u0644\u064a\u0644 EFP S3 \u0627\u0644\u0633\u0631\u064a\u0631\u064a\u060c 2022\u060c \u0631\u0639\u0627\u064a\u0629 \u062f\u0627\u0639\u0645\u0629 \u0643\u0644 3 \u0625\u0644\u0649 12 \u0634\u0647\u0631\u0627\u064b \u062d\u0633\u0628 \u0627\u0644\u062e\u0637\u0631. \u0644\u0627 \u062a\u0646\u0634\u0631 ADA \u0648\u0644\u0627 WHO \u062a\u062f\u0631\u062c\u0627\u064b \u0644\u0648\u0646\u064a\u0627\u064b \u0648\u0644\u0627 \u0645\u0648\u0639\u062f\u0627\u064b \u062b\u0627\u0628\u062a\u0627\u064b \u0644\u0644\u0645\u0631\u0627\u062c\u0639\u0629 \u062d\u0633\u0628 \u0627\u0644\u0641\u0626\u0629. \u0637\u0628\u064a\u0628\u0643 \u0647\u0648 \u0645\u0646 \u064a\u062d\u062f\u062f \u0627\u0644\u0645\u0648\u0639\u062f\u060c \u0648\u0644\u0627 \u064a\u064f\u062a\u062e\u0637\u0651\u0649 \u0645\u0648\u0639\u062f \u062d\u062f\u062f\u0647 \u0637\u0628\u064a\u0628\u0643.';
+
   /* ---------------- risk check ---------------- */
   var RISK = [
     {
@@ -1300,6 +1325,7 @@
         '<div class="lvl"><span class="tag">' + esc(t('r_result')) + '</span>' + esc(t('r_' + lvl + '_t')) + '</div>' +
         '<p>' + esc(t('r_' + lvl)) + '</p>' +
         (lvl === 'high' ? '<div class="redflag"><b>' + esc(t('r_redflag_t')) + '</b>' + esc(t('r_redflag')) + '</div>' : '') +
+        riskBar(lvl) +
       '</div>' +
       '<div class="card no-print">' +
         '<a class="btn btn-coral btn-block" id="rWa" target="_blank" rel="noopener" href="' + esc(waLink(active.whatsapp, msg)) + '">' + esc(t('r_send')) + '</a>' +
@@ -1312,6 +1338,95 @@
     $('#rCopy').addEventListener('click', function () { copyText(msg).then(function (ok) { flash($('#rMsg'), ok ? t('r_copied') : ''); }); });
     $('#rAgain').addEventListener('click', function () { draft().risk = {}; renderRisk(); });
     try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
+  }
+
+  function riskBar(lvl) {
+    var idx = { low: 0, mid: 1, high: 2 }[lvl];
+    var segs = ['low', 'mid', 'high'].map(function (k, i) {
+      return '<div class="rb-seg rb-' + k + (i === idx ? ' on' : '') + '">' + esc(t('r_' + k + '_t')) + '</div>';
+    }).join('');
+    return '<div class="riskbar">' +
+      '<div class="rb-head"><b>' + esc(t('risk_band_t')) + '</b><span>' + esc(t('risk_band_note')) + '</span></div>' +
+      '<div class="rb-track">' + segs + '</div>' +
+      '<div class="rb-scale"><span>' + esc(t('risk_short')) + '</span><span>' + esc(t('risk_long')) + '</span></div>' +
+      '<div class="rb-review"><b>' + esc(t('risk_review')) + ':</b> ' + esc(t('risk_review_val')) + '</div>' +
+      '<p class="rb-src">' + esc(t('risk_src')) + '</p>' +
+      '</div>';
+  }
+
+  /* ---------------- the clinic's own account on this device ---------------- */
+  var acctEdit = false;
+
+  function paintAccount() {
+    var box = $('#clinicAcct');
+    if (!box) return;
+    if (!active) { box.innerHTML = ''; return; }
+    var led = S.get(NS + '.' + active.code + '.ledger', []) || [];
+    var h = '';
+    if (active.custom) {
+      h += '<div style="border-top:1px solid var(--cream);margin-top:12px;padding-top:10px">' +
+        '<div class="cl-sec" style="margin:0 0 6px">' + esc(t('acct_title')) + '</div>';
+      if (acctEdit) {
+        h += '<label class="field"><span>' + esc(t('unl_name')) + '</span><input id="acctName" type="text" value="' + esc(active.name_en) + '"></label>' +
+          '<label class="field"><span>' + esc(t('unl_wa')) + '</span><input id="acctWa" type="tel" value="' + esc(digits(active.whatsapp)) + '"></label>' +
+          '<div class="cl-grid2"><label class="field"><span>' + esc(t('unl_area')) + '</span><input id="acctArea" type="text" value="' + esc(active.area || '') + '"></label>' +
+          '<label class="field"><span>' + esc(t('unl_city')) + '</span><input id="acctCity" type="text" value="' + esc(active.city || '') + '"></label></div>' +
+          '<div class="cl-actions"><button class="btn btn-primary btn-sm" id="acctSave" type="button">' + esc(t('acct_save')) + '</button>' +
+          '<button class="btn btn-ghost btn-sm" id="acctCancel" type="button">' + esc(t('acct_cancel')) + '</button></div>';
+      } else {
+        h += '<p class="cl-hint" style="margin:0 0 8px">' + esc(active.name_en) + ' &middot; +' + esc(digits(active.whatsapp)) +
+          (active.area || active.city ? ' &middot; ' + esc([active.area, active.city].filter(Boolean).join(', ')) : '') + '</p>' +
+          '<div class="cl-actions"><button class="btn btn-ghost btn-sm" id="acctEditBtn" type="button">' + esc(t('acct_edit')) + '</button>' +
+          '<button class="btn btn-ghost btn-sm" id="acctLink" type="button">' + esc(t('unl_copy_link')) + '</button></div>' +
+          '<a class="btn btn-ghost btn-sm btn-block" id="acctMail" href="' + esc(mailtoAdd(active)) + '" style="margin-top:8px">' + esc(t('unl_mail')) + '</a>' +
+          '<button class="btn btn-ghost btn-sm btn-block" id="acctForget" type="button" style="margin-top:8px">' + esc(t('acct_forget')) + '</button>';
+      }
+      h += '</div>';
+    }
+    if (led.length) {
+      h += '<div style="border-top:1px solid var(--cream);margin-top:12px;padding-top:10px">' +
+        '<div class="cl-sec" style="margin:0 0 4px">' + esc(t('acct_ledger')) + '</div><ul class="cl-list" style="max-height:140px">' +
+        led.slice(0, 8).map(function (r) {
+          return '<li style="padding:3px 2px;font-size:.8rem;color:var(--muted)">' + esc(r.id) + ' &middot; ' + esc(r.ini) + ' &middot; ' + money(r.total) + ' ' + esc(data.currency || 'EGP') + '</li>';
+        }).join('') + '</ul></div>';
+    }
+    box.innerHTML = h;
+  }
+
+  function bindAccount() {
+    var panel = $('#clinicPanel');
+    if (!panel) return;
+    panel.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t.id === 'acctEditBtn') { acctEdit = true; paintAccount(); return; }
+      if (t.id === 'acctCancel') { acctEdit = false; paintAccount(); return; }
+      if (t.id === 'acctSave') {
+        var n = ($('#acctName').value || '').trim(), w = digits($('#acctWa').value);
+        if (!n || w.length < 8) return;
+        active.name_en = n; active.name_ar = n; active.whatsapp = w;
+        active.area = ($('#acctArea').value || '').trim(); active.city = ($('#acctCity').value || '').trim();
+        custom[active.code] = active;
+        S.set(NS + '.custom', custom);
+        acctEdit = false;
+        paintBar(); paintNote(); paintAccount(); render();
+        return;
+      }
+      if (t.id === 'acctLink') {
+        copyText(shareLink(active.code)).then(function (ok) { flash($('#unlMsg'), ok ? t('a_copied') : shareLink(active.code)); });
+        return;
+      }
+      if (t.id === 'acctForget') {
+        if (!window.confirm(t('acct_forget_q'))) return;
+        delete custom[active.code];
+        S.set(NS + '.custom', custom);
+        S.del(draftKey(active.code));
+        S.del(NS + '.' + active.code + '.ledger');
+        acctEdit = false;
+        var d0 = defaultClinic();
+        if (d0) setClinic(d0.code); else { active = null; paintBar(); render(); }
+        return;
+      }
+    });
   }
 
   function riskMessage(name, r, lvl) {
@@ -1454,6 +1569,7 @@
     }).then(function () {
       applyLang();
       bindView();
+      bindAccount();
       registerCustom();
       var wanted = activeCode ? findClinic(activeCode) : null;
       var note = $('#clinicNote');

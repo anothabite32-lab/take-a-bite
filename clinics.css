@@ -88,6 +88,7 @@
   margin-bottom: 12px;
 }
 .cl-note b { font-weight: 800; }
+.cl-note[hidden] { display: none; }
 
 /* ---------- sub tabs ---------- */
 .cl-tabs {
@@ -342,3 +343,26 @@ html[data-theme="dark"] .ac-red ul { color: #f0b6a8; }
 .i18n-ar { display: none; }
 html[lang="ar"] .i18n-en { display: none; }
 html[lang="ar"] .i18n-ar { display: inline; }
+
+/* ---------- risk profile band ---------- */
+.riskbar { margin-top:14px; border-top:1px solid #e6ddc9; padding-top:12px; }
+.rb-head { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
+.rb-head b { font-size: .9rem; }
+.rb-head span { font-size: .72rem; color: var(--muted); line-height: 1.4; }
+.rb-track { display: flex; gap: 4px; }
+.rb-seg {
+  flex: 1; text-align: center; padding: 9px 4px; font-size: .78rem; font-weight: 700;
+  border-radius: 9px; opacity: .42; border: 2px solid transparent;
+}
+.rb-seg.on { opacity: 1; box-shadow: 0 2px 10px rgba(44,74,96,.16); }
+.rb-low { background: #d6efe1; color: #2f6b4b; }
+.rb-mid { background: #f7e6bf; color: #8a5c11; }
+.rb-high { background: #f8d9d1; color: #a4352a; }
+.rb-seg.on.rb-low { border-color: #2f6b4b; }
+.rb-seg.on.rb-mid { border-color: #8a5c11; }
+.rb-seg.on.rb-high { border-color: #a4352a; }
+.rb-scale { display: flex; justify-content: space-between; font-size: .68rem; color: var(--muted); margin-top: 5px; }
+.rb-review { margin-top: 9px; font-size: .85rem; }
+.rb-src { margin-top: 8px; font-size: .7rem; color: var(--muted); line-height: 1.5; }
+html[data-theme="dark"] .riskbar { border-color: #2b3a47; }
+html[data-theme="dark"] .rb-src, html[data-theme="dark"] .rb-head span { color: #93a6b4; }
