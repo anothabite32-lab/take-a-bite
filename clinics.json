@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "currency": "EGP",
+  "fee_policy": {
+    "model": "post_treatment_success_fee",
+    "amount_egp": 15,
+    "applies_when": "patient_pays_or_completes_treatment"
+  },
+  "clinics": [
+    {
+      "code": "PA01",
+      "name_en": "Dr. Peter Albair Dental Clinic",
+      "name_ar": "عيادة د. بيتر ألبير للأسنان",
+      "area": "Ard El Golf",
+      "city": "Nasr City, Cairo",
+      "whatsapp": "201286053619",
+      "instapay_handle": "drpeteralbair@instapay",
+      "verified": true,
+      "locked_default": true
+    },
+    {
+      "code": "HL02",
+      "name_en": "Korba Smile Studio (Sample)",
+      "name_ar": "استوديو الكوربة للأسنان (نموذج)",
+      "area": "Korba",
+      "city": "Heliopolis, Cairo",
+      "whatsapp": "201000000002",
+      "instapay_handle": "sample.korba@instapay",
+      "verified": false,
+      "locked_default": false
+    },
+    {
+      "code": "NC03",
+      "name_en": "Fifth Settlement Implant Care (Sample)",
+      "name_ar": "رعاية زراعة الأسنان التجمع الخامس (نموذج)",
+      "area": "Fifth Settlement",
+      "city": "New Cairo, Cairo",
+      "whatsapp": "201000000003",
+      "instapay_handle": "sample.newcairo@instapay",
+      "verified": false,
+      "locked_default": false
+    },
+    {
+      "code": "MD04",
+      "name_en": "Degla Family Dental (Sample)",
+      "name_ar": "دجلة لطب الأسنان (نموذج)",
+      "area": "Degla",
+      "city": "Maadi, Cairo",
+      "whatsapp": "201000000004",
+      "instapay_handle": "sample.maadi@instapay",
+      "verified": false,
+      "locked_default": false
+    },
+    {
+      "code": "AX05",
+      "name_en": "Stanley Bay Dental Center (Sample)",
+      "name_ar": "مركز ستانلي للأسنان (نموذج)",
+      "area": "Stanley",
+      "city": "Alexandria",
+      "whatsapp": "201000000005",
+      "instapay_handle": "sample.alex@instapay",
+      "verified": false,
+      "locked_default": false
+    }
+  ]
+}
