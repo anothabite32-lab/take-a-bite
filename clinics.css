@@ -410,3 +410,5 @@ html[data-theme="dark"] .cr-opt { background: #131d26; border-color: #2b3a47; co
 html[data-theme="dark"] .res-low { background: #17281f; }
 html[data-theme="dark"] .res-mid { background: #2a2417; }
 html[data-theme="dark"] .res-high { background: #2c1c19; }
+
+.cl-badge.pub2 { background: #dfe9f4; color: #2c5f83; }

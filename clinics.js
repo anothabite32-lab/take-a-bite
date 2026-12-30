@@ -21,6 +21,8 @@
   var qs = new URLSearchParams(location.search);
   var lang = (qs.get('lang') || S.get(NS + '.lang') || 'en') === 'ar' ? 'ar' : 'en';
   function t(k) { var v = (T[lang] && T[lang][k] != null) ? T[lang][k] : T.en[k]; return v == null ? k : v; }
+  function isPublic(c) { return !!(c && c.kind === 'public'); }
+  function telLink(c) { return 'tel:' + String(c.phone || c.whatsapp || '').replace(/[^\d+]/g, ''); }
   function nm(c) { return lang === 'ar' ? (c.name_ar || c.name_en) : (c.name_en || c.name_ar); }
 
   /* ---------------- data ---------------- */
@@ -321,6 +323,11 @@
     var n = $('#clinicNote');
     if (!active) { n.hidden = true; return; }
     var msgs = [];
+    if (isPublic(active)) {
+      n.hidden = false;
+      n.innerHTML = '<span>' + esc(t('pub_note')) + ' <a href="' + esc(active.source || '#') + '" target="_blank" rel="noopener">' + esc(t('source')) + ': ' + esc(String(active.source || '').replace(/^https?:\/\//, '').split('/')[0]) + '</a></span>';
+      return;
+    }
     if (active.verified) { n.hidden = true; return; }
     if (active.source) {
       var host = active.source.replace(/^https?:\/\//, '').split('/')[0];
@@ -343,7 +350,8 @@
     if (!rows.length) { listEl.innerHTML = '<li class="cl-empty">' + esc(t('no_match')) + '</li>'; return; }
     listEl.innerHTML = rows.map(function (c) {
       var on = active && c.code === active.code;
-      var badge = c.verified ? '<span class="cl-badge ok">' + esc(t('verified')) + '</span>'
+      var badge = isPublic(c) ? '<span class="cl-badge pub2">' + esc(t('pub_badge')) + '</span>'
+        : c.verified ? '<span class="cl-badge ok">' + esc(t('verified')) + '</span>'
         : (c.source ? '<span class="cl-badge pub">' + esc(t('public_badge')) + '</span>'
         : '<span class="cl-badge">' + esc(t('sample')) + '</span>');
       var meta = [c.code, c.area, c.city].filter(Boolean).join(' - ');
@@ -815,7 +823,7 @@
         (p.nt ? '<div class="inv-pt" style="margin-top:10px">' + esc(p.nt) + '</div>' : '') +
         (feeApplies() ? '<div class="cl-fee">' + esc(feeText()) + '</div>' : '') +
         '<div class="inv-small">' + esc(t('inv_small')) + '</div>' +
-        '<div class="powered">' + esc(t('powered')) + ' <a href="' + esc(new URL('index.html', location.href).toString()) + '">Take-a-Bite</a></div>' +
+        (isPublic(c) ? '' : '<div class="powered">' + esc(t('powered')) + ' <a href="' + esc(new URL('index.html', location.href).toString()) + '">Take-a-Bite</a></div>') +
       '</div>';
 
       if (fresh) {
@@ -849,8 +857,9 @@
       var link = invoiceLink(token);
       var wa = $('#invWa');
       if (wa) {
-        wa.href = c.whatsapp ? waLink(c.whatsapp, clinicCopyText(p, token)) : '#';
-        if (!c.whatsapp) wa.style.opacity = '.5';
+        if (c.whatsapp) { wa.href = waLink(c.whatsapp, clinicCopyText(p, token)); }
+        else if (c.phone) { wa.href = telLink(c); wa.textContent = t('call_clinic'); }
+        else { wa.href = '#'; wa.style.opacity = '.5'; }
       }
       var msg = $('#invMsg');
       if ($('#invPrint')) $('#invPrint').addEventListener('click', function () { window.print(); });
@@ -1265,6 +1274,10 @@
   T.en.inv_bad = 'This invoice link is damaged or was cut short. Ask the clinic for a new one.';
   T.ar.inv_bad = 'رابط الفاتورة تالف أو مبتور. اطلب من العيادة رابطاً جديداً.';
 
+  T.en.pub_badge = 'Public'; T.ar.pub_badge = '\u062d\u0643\u0648\u0645\u064a';
+  T.en.pub_note = 'Public hospital. Call the number; it does not take WhatsApp quotes, and it is not a Take-a-Bite customer.';
+  T.ar.pub_note = '\u0645\u0633\u062a\u0634\u0641\u0649 \u062d\u0643\u0648\u0645\u064a. \u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0631\u0642\u0645\u061b \u0644\u0627 \u064a\u0633\u062a\u0642\u0628\u0644 \u0639\u0631\u0648\u0636 \u0648\u0627\u062a\u0633\u0627\u0628\u060c \u0648\u0644\u064a\u0633 \u0639\u0645\u064a\u0644\u0627\u064b \u0644\u0640 Take-a-Bite.';
+  T.en.call_clinic = 'Call the clinic'; T.ar.call_clinic = '\u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0639\u064a\u0627\u062f\u0629';
   T.en.undo_line = 'Line removed'; T.ar.undo_line = '\u062d\u064f\u0630\u0641 \u0627\u0644\u0633\u0637\u0631';
   T.en.undo_clear = 'Form cleared'; T.ar.undo_clear = '\u062a\u0645 \u062a\u0641\u0631\u064a\u063a \u0627\u0644\u0646\u0645\u0648\u0630\u062c';
   T.en.cr_step1 = 'Step 1 of 2 - caries risk'; T.ar.cr_step1 = 'الخطوة 1 من 2 - خطر التسوس';
@@ -1594,7 +1607,9 @@
         '<p class="cl-sub" style="margin-top:12px">' + esc(t('r_' + lvl)) + '</p>' +
         riskBar(band) +
         '<div class="cl-actions" style="margin-top:14px">' +
-          '<a class="btn btn-coral" id="rWa" target="_blank" rel="noopener" href="' + esc(waLink(active.whatsapp, riskMessage(st))) + '">' + esc(t('r_send')) + '</a>' +
+          (active.whatsapp
+            ? '<a class="btn btn-coral" id="rWa" target="_blank" rel="noopener" href="' + esc(waLink(active.whatsapp, riskMessage(st))) + '">' + esc(t('r_send')) + '</a>'
+            : '<a class="btn btn-coral" id="rWa" href="' + esc(telLink(active)) + '">' + esc(t('call_clinic')) + '</a>') +
           '<button class="btn btn-ghost" id="rCopy" type="button">' + esc(t('r_copy')) + '</button>' +
         '</div>' +
         '<button class="btn btn-ghost btn-sm btn-block" id="rAgain" type="button" style="margin-top:8px">' + esc(t('r_again')) + '</button>' +
@@ -1666,7 +1681,7 @@
         }).join('') + '</ul></div>' +
         '<div class="ac-red"><h3>' + esc(t('a_red')) + '</h3><ul>' + a.red.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>' +
         '<div class="ac-src"><b>' + esc(t('a_src')) + ':</b> ' + esc(a.src) + '. ' + esc(t('a_src_note')) + '</div>' +
-        '<div class="powered">' + esc(t('powered')) + ' <a href="' + esc(new URL('index.html', location.href).toString()) + '">Take-a-Bite</a></div>' +
+        (isPublic(active) ? '' : '<div class="powered">' + esc(t('powered')) + ' <a href="' + esc(new URL('index.html', location.href).toString()) + '">Take-a-Bite</a></div>') +
       '</div>' +
       '<div class="card no-print">' +
         (wa ? '<a class="btn btn-coral btn-block" href="' + esc(wa) + '" target="_blank" rel="noopener">' + esc(t('a_wa')) + '</a>' : '') +

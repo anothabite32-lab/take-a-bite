@@ -61,6 +61,62 @@
       "instapay_handle": "sample.alex@instapay",
       "verified": false,
       "locked_default": false
+    },
+    {
+      "code": "PUB01",
+      "name_en": "Ain Shams University Faculty of Dentistry",
+      "name_ar": "كلية طب الأسنان - جامعة عين شمس",
+      "area": "Abbassia",
+      "city": "Cairo",
+      "whatsapp": "",
+      "phone": "+20222639083",
+      "instapay_handle": "",
+      "verified": false,
+      "locked_default": false,
+      "kind": "public",
+      "source": "https://www.asu.edu.eg/dentistry/ar/page/58"
+    },
+    {
+      "code": "PUB02",
+      "name_en": "Kasr Al Ainy, Cairo University Hospitals",
+      "name_ar": "قصر العيني - مستشفيات جامعة القاهرة",
+      "area": "Manial",
+      "city": "Cairo",
+      "whatsapp": "",
+      "phone": "+20223647545",
+      "instapay_handle": "",
+      "verified": false,
+      "locked_default": false,
+      "kind": "public",
+      "source": "https://ar.medicine.cu.edu.eg/hospitals/"
+    },
+    {
+      "code": "PUB03",
+      "name_en": "New Teaching Dental Hospital",
+      "name_ar": "مستشفى طب الأسنان التعليمي الجديد",
+      "area": "Manial El Roda",
+      "city": "Cairo",
+      "whatsapp": "",
+      "phone": "+20223627135",
+      "instapay_handle": "",
+      "verified": false,
+      "locked_default": false,
+      "kind": "public",
+      "source": "https://www.healtheg.com/ar/Item/961/"
+    },
+    {
+      "code": "PUB04",
+      "name_en": "Ahmed Maher Teaching Hospital",
+      "name_ar": "مستشفى أحمد ماهر التعليمي",
+      "area": "Bab El Khalq",
+      "city": "Cairo",
+      "whatsapp": "",
+      "phone": "+20223914455",
+      "instapay_handle": "",
+      "verified": false,
+      "locked_default": false,
+      "kind": "public",
+      "source": "https://ahmedmaher.gov.eg/contacts/"
     }
   ]
 }
