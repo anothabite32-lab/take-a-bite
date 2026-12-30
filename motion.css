@@ -1,0 +1,137 @@
+/* =====================================================================
+   Take-a-Bite - motion layer
+   One file for every page. Movement that carries weight, nothing that
+   delays a tap. Every rule is off when the device asks for less motion.
+   ===================================================================== */
+
+:root { --m-fx: 1; }
+@media (prefers-reduced-motion: reduce) { :root { --m-fx: 0; } }
+
+/* 1. button press -------------------------------------------------- */
+.btn, .chip, .opt, .cr-opt, .cl-tab, .cl-item, .cl-rm, button, .fact {
+  transition: transform .12s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease;
+}
+.btn:active, .chip:active, .opt:active, .cr-opt:active, .cl-rm:active,
+button.btn:active, .cl-item:active { transform: translateY(1px) scale(.985); }
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .chip:active, .opt:active, .cr-opt:active, .cl-rm:active, .cl-item:active { transform: none; }
+}
+
+/* 8. expanding buttons --------------------------------------------- */
+.btn .m-arrow {
+  display: inline-block; width: 0; opacity: 0; overflow: hidden;
+  transition: width .22s ease, opacity .22s ease, transform .22s ease;
+  transform: translateX(-4px);
+}
+html[dir="rtl"] .btn .m-arrow { transform: translateX(4px); }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover .m-arrow, .btn:focus-visible .m-arrow { width: 14px; opacity: 1; transform: none; }
+}
+
+/* 2. tab indicator -------------------------------------------------- */
+.cl-tabs { position: relative; }
+.m-pill {
+  position: absolute; top: 4px; bottom: 4px; left: 0; width: 0; z-index: 0;
+  border-radius: 10px; background: linear-gradient(135deg, var(--blue), var(--blue-dark));
+  transition: transform .28s cubic-bezier(.22,.61,.36,1), width .28s cubic-bezier(.22,.61,.36,1);
+  pointer-events: none;
+}
+.cl-tabs .cl-tab { position: relative; z-index: 1; background: none; }
+.cl-tabs .cl-tab.on { background: none; color: #fff; }
+@media (prefers-reduced-motion: reduce) { .m-pill { transition: none; } }
+
+/* 9. slide direction ------------------------------------------------- */
+.m-slide { animation: mSlideIn .26s cubic-bezier(.22,.61,.36,1) both; }
+.m-slide[data-dir="back"] { animation-name: mSlideBack; }
+@keyframes mSlideIn { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@keyframes mSlideBack { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+html[dir="rtl"] .m-slide { animation-name: mSlideInRtl; }
+html[dir="rtl"] .m-slide[data-dir="back"] { animation-name: mSlideBackRtl; }
+@keyframes mSlideInRtl { from { opacity: 0; transform: translateX(-14px); } to { opacity: 1; transform: none; } }
+@keyframes mSlideBackRtl { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .m-slide { animation: none; } }
+
+/* 10. animated sorting (FLIP) --------------------------------------- */
+.m-flip { will-change: transform; }
+
+/* 6. mouse spotlight (pointer only) --------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .card, .tcard, .fact, .ac-card, .inv { position: relative; }
+  .card::after, .tcard::after, .fact::after, .ac-card::after {
+    content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    opacity: 0; transition: opacity .25s ease;
+    background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(58,122,168,.12), transparent 70%);
+  }
+  .card:hover::after, .tcard:hover::after, .fact:hover::after, .ac-card:hover::after { opacity: 1; }
+  html[data-theme="dark"] .card::after, html[data-theme="dark"] .tcard::after,
+  html[data-theme="dark"] .fact::after, html[data-theme="dark"] .ac-card::after {
+    background: radial-gradient(220px circle at var(--mx, 50%) var(--my, 50%), rgba(120,180,220,.16), transparent 70%);
+  }
+}
+
+/* 4. expanding cards ------------------------------------------------- */
+.m-exp-head { cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.m-exp-head .m-caret {
+  flex: none; width: 10px; height: 10px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor;
+  transform: rotate(45deg); transition: transform .22s ease; margin-top: -4px; opacity: .6;
+}
+.m-exp[hidden] { display: none; }
+.m-exp-open .m-caret { transform: rotate(-135deg); margin-top: 2px; }
+.m-exp { overflow: hidden; }
+.m-exp-anim { transition: height .26s cubic-bezier(.22,.61,.36,1); }
+@media (prefers-reduced-motion: reduce) { .m-exp-anim, .m-caret { transition: none; } }
+
+/* 7. icon morphing (menu bars) --------------------------------------- */
+details.menu summary { display: inline-flex; align-items: center; gap: 7px; }
+.m-bars { position: relative; width: 14px; height: 10px; flex: none; }
+.m-bars i {
+  position: absolute; left: 0; width: 14px; height: 2px; border-radius: 2px;
+  background: currentColor; transition: transform .26s cubic-bezier(.22,.61,.36,1), opacity .18s ease, top .26s ease;
+}
+.m-bars i:nth-child(1) { top: 0; }
+.m-bars i:nth-child(2) { top: 4px; }
+.m-bars i:nth-child(3) { top: 8px; }
+details.menu[open] .m-bars i:nth-child(1) { top: 4px; transform: rotate(45deg); }
+details.menu[open] .m-bars i:nth-child(2) { opacity: 0; transform: scaleX(.4); }
+details.menu[open] .m-bars i:nth-child(3) { top: 4px; transform: rotate(-45deg); }
+@media (prefers-reduced-motion: reduce) { .m-bars i { transition: none; } }
+
+/* 11. drag and drop --------------------------------------------------- */
+.m-drag { cursor: grab; }
+.m-drag.m-dragging {
+  position: relative; z-index: 5; cursor: grabbing;
+  box-shadow: 0 10px 26px rgba(44,74,96,.18); background: var(--white);
+  border-radius: 10px;
+}
+.m-drop-line { box-shadow: inset 0 2px 0 var(--coral); }
+
+/* 13. animated undo ---------------------------------------------------- */
+.m-undo {
+  position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 140%);
+  display: flex; align-items: center; gap: 12px; z-index: 60;
+  background: var(--ink); color: #fff; border-radius: 999px;
+  padding: 10px 16px; font-size: .86rem; font-weight: 600;
+  box-shadow: 0 12px 30px rgba(20,35,48,.28);
+  transition: transform .3s cubic-bezier(.22,.61,.36,1), opacity .2s ease;
+  opacity: 0; max-width: calc(100vw - 32px);
+}
+.m-undo.on { transform: translate(-50%, 0); opacity: 1; }
+.m-undo button {
+  background: none; border: 0; color: #ffd9cd; font: inherit; font-weight: 800;
+  cursor: pointer; padding: 2px 4px;
+}
+@media (prefers-reduced-motion: reduce) { .m-undo { transition: opacity .15s ease; transform: translate(-50%, 0); } }
+
+/* 5. magnetic buttons: transform set inline by JS, nothing here ---- */
+
+/* ---------- drag grip ---------- */
+.m-grip {
+  display: grid; place-items: center; color: var(--muted); font-size: .9rem;
+  user-select: none; -webkit-user-select: none; touch-action: none; opacity: .45; line-height: 1;
+}
+.m-grip:hover { opacity: 1; color: var(--blue); }
+
+@media print {
+  .m-exp[hidden] { display: block !important; }
+  .m-grip, .m-pill, .m-undo, .m-bars, .m-arrow { display: none !important; }
+}

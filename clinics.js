@@ -594,10 +594,19 @@
       if (el.closest('[data-rm]')) {
         var i = Number(el.closest('[data-rm]').getAttribute('data-rm'));
         syncRows();
-        draft().lines.splice(i, 1);
-        if (!draft().lines.length) draft().lines.push({ n: '', q: '' });
+        var d0 = draft();
+        var removed = d0.lines[i];
+        d0.lines.splice(i, 1);
+        if (!d0.lines.length) d0.lines.push({ n: '', q: '' });
         saveDraft(active.code);
         renderQuote();
+        if (window.TBMotion && removed) {
+          window.TBMotion.undo(t('undo_line'), function () {
+            draft().lines.splice(i, 0, removed);
+            saveDraft(active.code);
+            renderQuote();
+          });
+        }
         return;
       }
       if (el.closest('[data-p]')) {
@@ -616,10 +625,21 @@
         return;
       }
       if (el.id === 'qClear') {
+        var snap = JSON.parse(JSON.stringify({ lines: draft().lines, disc: draft().disc }));
+        var snapForm = { name: formMemo.name, phone: formMemo.phone, notes: formMemo.notes };
         drafts[active.code] = { lines: [{ n: '', q: '' }, { n: '', q: '' }, { n: '', q: '' }], disc: '', risk: {} };
         formMemo = { name: '', phone: '', notes: '' };
         saveDraft(active.code);
         renderQuote();
+        if (window.TBMotion) {
+          window.TBMotion.undo(t('undo_clear'), function () {
+            drafts[active.code].lines = snap.lines;
+            drafts[active.code].disc = snap.disc;
+            formMemo = snapForm;
+            saveDraft(active.code);
+            renderQuote();
+          });
+        }
         return;
       }
       if (el.id === 'qGo') { submitQuote(); return; }
@@ -1243,6 +1263,8 @@
   T.en.inv_bad = 'This invoice link is damaged or was cut short. Ask the clinic for a new one.';
   T.ar.inv_bad = 'رابط الفاتورة تالف أو مبتور. اطلب من العيادة رابطاً جديداً.';
 
+  T.en.undo_line = 'Line removed'; T.ar.undo_line = '\u062d\u064f\u0630\u0641 \u0627\u0644\u0633\u0637\u0631';
+  T.en.undo_clear = 'Form cleared'; T.ar.undo_clear = '\u062a\u0645 \u062a\u0641\u0631\u064a\u063a \u0627\u0644\u0646\u0645\u0648\u0630\u062c';
   T.en.cr_step1 = 'Step 1 of 2 - caries risk'; T.ar.cr_step1 = 'الخطوة 1 من 2 - خطر التسوس';
   T.en.cr_title = 'Caries risk assessment'; T.ar.cr_title = 'تقييم خطر التسوس';
   T.en.cr_sub = "The ADA caries risk form for patients over 6, in the dentist's own words. Tick one answer per line; the band follows the form's rule.";
