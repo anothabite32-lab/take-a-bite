@@ -650,6 +650,8 @@
           el.classList.toggle('on', el.getAttribute('data-v') === el.dataset.v);
         });
         var bd = cariesBand(st0.caries), badge = document.querySelector('.cr-badge');
+        var cntEl = document.querySelector('#view .cl-sec small');
+        if (cntEl) cntEl.textContent = Object.keys(st0.caries).length + '/' + CARIES.length;
         if (badge) {
           badge.className = 'cr-badge cr-' + (bd || 'none');
           badge.textContent = bd ? t('r_' + bd + '_t') : t('cr_none');
