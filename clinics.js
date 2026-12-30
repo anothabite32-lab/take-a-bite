@@ -1775,12 +1775,13 @@
   }
 
   function boot() {
-    var load;
-    if (window.TAB_CLINICS_FALLBACK) {
-      load = Promise.resolve(window.TAB_CLINICS_FALLBACK);
-    } else {
-      load = fetch('clinics.json', { cache: 'no-store' }).then(function (r) { return r.json(); });
-    }
+    // The JSON is the source of truth; the copy in the page is only for opening the
+    // file directly or a failed fetch, so a clinic added to the JSON still shows up.
+    var load = fetch('clinics.json', { cache: 'no-store' }).then(function (r) { return r.json(); })
+      .catch(function () {
+        if (window.TAB_CLINICS_FALLBACK) return window.TAB_CLINICS_FALLBACK;
+        throw new Error('clinics.json unavailable');
+      });
     load.then(function (d) {
       if (d && d.clinics) { data = d; clinics = d.clinics.slice(); }
     }).catch(function () {

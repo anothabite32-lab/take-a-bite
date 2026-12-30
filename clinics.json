@@ -117,6 +117,48 @@
       "locked_default": false,
       "kind": "public",
       "source": "https://ahmedmaher.gov.eg/contacts/"
+    },
+    {
+      "code": "PUB05",
+      "name_en": "El Galaa Teaching Hospital",
+      "name_ar": "مستشفى الجلاء التعليمي",
+      "area": "26 July St, Downtown",
+      "city": "Cairo",
+      "whatsapp": "",
+      "phone": "+20225756474",
+      "instapay_handle": "",
+      "verified": false,
+      "locked_default": false,
+      "kind": "public",
+      "source": "https://galaahp.gov.eg/?page_id=1288"
+    },
+    {
+      "code": "PUB06",
+      "name_en": "El Sahel Teaching Hospital",
+      "name_ar": "مستشفى الساحل التعليمي",
+      "area": "El Sahel, Shubra",
+      "city": "Cairo",
+      "whatsapp": "",
+      "phone": "+2022018303",
+      "instapay_handle": "",
+      "verified": false,
+      "locked_default": false,
+      "kind": "public",
+      "source": "https://sahelhp.gov.eg/departments/"
+    },
+    {
+      "code": "PUB07",
+      "name_en": "Mataria Teaching Hospital",
+      "name_ar": "مستشفى المطرية التعليمي",
+      "area": "Mataria",
+      "city": "Cairo",
+      "whatsapp": "",
+      "phone": "+20222506673",
+      "instapay_handle": "",
+      "verified": false,
+      "locked_default": false,
+      "kind": "public",
+      "source": "https://mth.gov.eg/?page_id=1125"
     }
   ]
 }
