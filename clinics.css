@@ -196,10 +196,13 @@
 /* ---------- invoice ---------- */
 .inv { background: var(--white); border: 1px solid #ece3d1; border-radius: var(--radius); padding: 22px; }
 .inv-head { display: flex; justify-content: space-between; gap: 14px; align-items: flex-start; border-bottom: 2px solid var(--blue); padding-bottom: 12px; }
+.inv-head > div:first-child { flex: 1 1 auto; min-width: 0; }
+.inv-clinic { min-width: 0; }
+.inv-clinic div { overflow-wrap: anywhere; word-break: break-word; }
 .inv-brand { font-family: "Fraunces", Georgia, serif; font-size: 1.15rem; font-weight: 700; color: var(--blue-dark); }
 .inv-clinic { font-size: .82rem; color: var(--muted); line-height: 1.5; }
-.inv-qid { text-align: end; font-size: .78rem; color: var(--muted); }
-.inv-qid b { display: block; font-size: 1rem; color: var(--ink); letter-spacing: .5px; }
+.inv-qid { text-align: end; font-size: .78rem; color: var(--muted); flex: 0 0 auto; white-space: nowrap; }
+.inv-qid b { display: block; font-size: 1rem; color: var(--ink); letter-spacing: .5px; white-space: nowrap; }
 .inv-pt { margin: 12px 0; font-size: .88rem; }
 .inv-pt b { color: var(--ink); }
 .inv-tbl { width: 100%; border-collapse: collapse; font-size: .9rem; }

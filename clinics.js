@@ -837,7 +837,7 @@
             '</div>' +
             '<div class="card tight" style="margin:0">' +
               '<div class="cl-sec" style="margin-top:0">' + esc(t('inv_copy2')) + '</div>' +
-              '<p class="cl-hint" style="margin:0 0 10px">' + esc(t('inv_copy2_sub')) + '</p>' +
+              '<p class="cl-hint" style="margin:0 0 10px">' + esc(c.whatsapp ? t('inv_copy2_sub') : t('inv_copy2_sub_call')) + '</p>' +
               '<a class="btn btn-coral btn-block btn-sm" id="invWa" target="_blank" rel="noopener" href="#">' + esc(t('r_send')) + '</a>' +
               '<button class="btn btn-ghost btn-block btn-sm" id="invSum" type="button" style="margin-top:8px">' + esc(t('inv_summary')) + '</button>' +
             '</div>' +
@@ -1274,6 +1274,8 @@
   T.en.inv_bad = 'This invoice link is damaged or was cut short. Ask the clinic for a new one.';
   T.ar.inv_bad = 'رابط الفاتورة تالف أو مبتور. اطلب من العيادة رابطاً جديداً.';
 
+  T.en.inv_copy2_sub_call = 'Call the clinic with the totals, or copy the summary.';
+  T.ar.inv_copy2_sub_call = '\u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0639\u064a\u0627\u062f\u0629 \u0628\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u060c \u0623\u0648 \u0627\u0646\u0633\u062e \u0627\u0644\u0645\u0644\u062e\u0635.';
   T.en.pub_badge = 'Public'; T.ar.pub_badge = '\u062d\u0643\u0648\u0645\u064a';
   T.en.pub_note = 'Public hospital. Call the number; it does not take WhatsApp quotes, and it is not a Take-a-Bite customer.';
   T.ar.pub_note = '\u0645\u0633\u062a\u0634\u0641\u0649 \u062d\u0643\u0648\u0645\u064a. \u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0631\u0642\u0645\u061b \u0644\u0627 \u064a\u0633\u062a\u0642\u0628\u0644 \u0639\u0631\u0648\u0636 \u0648\u0627\u062a\u0633\u0627\u0628\u060c \u0648\u0644\u064a\u0633 \u0639\u0645\u064a\u0644\u0627\u064b \u0644\u0640 Take-a-Bite.';
@@ -1723,8 +1725,8 @@
     var r = route();
     $$('.cl-tab').forEach(function (a) {
       var k = a.getAttribute('data-tab');
-      var on = (k === 'quote' && r.name === 'quote') || (k === 'risk' && r.name === 'risk') ||
-        (k === 'aftercare' && (r.name === 'after' || r.name === 'invoice'));
+      var on = (k === 'quote' && (r.name === 'quote' || r.name === 'invoice')) || (k === 'risk' && r.name === 'risk') ||
+        (k === 'aftercare' && r.name === 'after');
       a.classList.toggle('on', on);
     });
     if (r.name === 'invoice') { renderInvoice(r.token, !!(invoice && invoice.fresh && invoice.token === r.token)); return; }
