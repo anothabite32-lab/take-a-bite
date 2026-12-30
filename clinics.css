@@ -366,3 +366,47 @@ html[lang="ar"] .i18n-ar { display: inline; }
 .rb-src { margin-top: 8px; font-size: .7rem; color: var(--muted); line-height: 1.5; }
 html[data-theme="dark"] .riskbar { border-color: #2b3a47; }
 html[data-theme="dark"] .rb-src, html[data-theme="dark"] .rb-head span { color: #93a6b4; }
+
+/* ---------- caries risk form (ADA) ---------- */
+.cr-group { border: 1px solid #ece3d1; border-radius: 12px; margin-bottom: 10px; padding: 10px 12px; }
+.cr-group summary { cursor: pointer; font-weight: 800; font-size: .88rem; color: var(--blue-dark); list-style: none; }
+.cr-group summary::-webkit-details-marker { display: none; }
+.cr-group[open] summary { margin-bottom: 8px; }
+.cr-row { padding: 8px 0; border-top: 1px dashed #eee5d3; }
+.cr-row:first-of-type { border-top: 0; }
+.cr-q { font-size: .85rem; line-height: 1.45; margin-bottom: 6px; }
+.cr-opts { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-opt {
+  padding: 7px 11px; border-radius: 999px; font: inherit; font-size: .78rem; font-weight: 700;
+  background: var(--cream-soft); border: 1px solid #e6ddc9; color: var(--ink); cursor: pointer;
+}
+.cr-opt.on.cr-low { background: #d6efe1; border-color: #2f6b4b; color: #2f6b4b; }
+.cr-opt.on.cr-mod { background: #f7e6bf; border-color: #8a5c11; color: #8a5c11; }
+.cr-opt.on.cr-high { background: #f8d9d1; border-color: #a4352a; color: #a4352a; }
+.cr-sum {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid #ece3d1; font-size: .85rem; font-weight: 700;
+}
+.cr-badge { padding: 5px 12px; border-radius: 999px; font-size: .8rem; font-weight: 800; }
+.cr-badge.cr-low { background: #d6efe1; color: #2f6b4b; }
+.cr-badge.cr-mod { background: #f7e6bf; color: #8a5c11; }
+.cr-badge.cr-high { background: #f8d9d1; color: #a4352a; }
+.cr-badge.cr-none { background: var(--cream); color: var(--muted); }
+
+/* ---------- two-part result ---------- */
+.res-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 520px) { .res-2 { grid-template-columns: 1fr; } }
+.res-box { border-radius: 14px; padding: 14px; border: 2px solid; }
+.res-k { font-size: .72rem; font-weight: 800; text-transform: uppercase; letter-spacing: .7px; opacity: .85; }
+.res-v { font-family: "Fraunces", Georgia, serif; font-size: 1.5rem; line-height: 1.15; margin: 3px 0; }
+.res-n { font-size: .74rem; opacity: .8; line-height: 1.4; }
+.res-low { border-color: #7fbf9b; background: #f1f9f4; color: #2f6b4b; }
+.res-mid { border-color: #e0b45a; background: #fdf7e9; color: #8a5c11; }
+.res-high { border-color: #d9705a; background: #fdf0ec; color: #a4352a; }
+html[lang="ar"] .res-k { text-transform: none; letter-spacing: 0; }
+html[data-theme="dark"] .cr-group { border-color: #2b3a47; }
+html[data-theme="dark"] .cr-row { border-color: #2b3a47; }
+html[data-theme="dark"] .cr-opt { background: #131d26; border-color: #2b3a47; color: #dbe7f0; }
+html[data-theme="dark"] .res-low { background: #17281f; }
+html[data-theme="dark"] .res-mid { background: #2a2417; }
+html[data-theme="dark"] .res-high { background: #2c1c19; }

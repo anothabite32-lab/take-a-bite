@@ -590,9 +590,9 @@
       if (t.id === 'qNotes') { formMemo.notes = t.value; return; }
     });
     view.addEventListener('click', function (e) {
-      var t = e.target;
-      if (t.closest('[data-rm]')) {
-        var i = Number(t.closest('[data-rm]').getAttribute('data-rm'));
+      var el = e.target;
+      if (el.closest('[data-rm]')) {
+        var i = Number(el.closest('[data-rm]').getAttribute('data-rm'));
         syncRows();
         draft().lines.splice(i, 1);
         if (!draft().lines.length) draft().lines.push({ n: '', q: '' });
@@ -600,8 +600,8 @@
         renderQuote();
         return;
       }
-      if (t.closest('[data-p]')) {
-        var p = PRESETS[Number(t.closest('[data-p]').getAttribute('data-p'))];
+      if (el.closest('[data-p]')) {
+        var p = PRESETS[Number(el.closest('[data-p]').getAttribute('data-p'))];
         if (!p) return;
         syncRows();
         var d = draft();
@@ -615,14 +615,56 @@
         if (last) { var q = $('[data-f="q"]', last); if (q && !q.value) q.focus(); }
         return;
       }
-      if (t.id === 'qClear') {
+      if (el.id === 'qClear') {
         drafts[active.code] = { lines: [{ n: '', q: '' }, { n: '', q: '' }, { n: '', q: '' }], disc: '', risk: {} };
         formMemo = { name: '', phone: '', notes: '' };
         saveDraft(active.code);
         renderQuote();
         return;
       }
-      if (t.id === 'qGo') { submitQuote(); return; }
+      if (el.id === 'qGo') { submitQuote(); return; }
+      if (el.dataset && el.dataset.c) {
+        var st0 = riskState();
+        st0.caries[el.dataset.c] = el.dataset.v;
+        Array.prototype.forEach.call(el.parentNode.children, function (el) {
+          el.classList.toggle('on', el.getAttribute('data-v') === el.dataset.v);
+        });
+        var bd = cariesBand(st0.caries), badge = document.querySelector('.cr-badge');
+        if (badge) {
+          badge.className = 'cr-badge cr-' + (bd || 'none');
+          badge.textContent = bd ? t('r_' + bd + '_t') : t('cr_none');
+        }
+        return;
+      }
+      if (el.id === 'crNext') {
+        var st1 = riskState(), err1 = $('#crErr');
+        var nmEl = $('#rName'), nm = nmEl ? nmEl.value.trim() : '';
+        if (!nm) { err1.textContent = t('r_err_name'); return; }
+        if (Object.keys(st1.caries).length < CARIES.length) { err1.textContent = t('cr_err'); return; }
+        st1.stage = 2; render(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        return;
+      }
+      if (el.id === 'rBack') { riskState().stage = 1; render(); return; }
+      if (el.id === 'rGo') {
+        var st2 = riskState(), err2 = $('#rErr');
+        if (RISK.some(function (q) { return !st2.urg[q.key]; })) { err2.textContent = t('r_err'); return; }
+        st2.stage = 3; render(); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
+        return;
+      }
+      if (el.id === 'rAgain') { var st3 = riskState(); st3.stage = 1; st3.caries = {}; st3.urg = {}; render(); return; }
+      if (el.id === 'rCopy') { copyText(riskMessage(riskState())).then(function (ok) { flash($('#rMsg'), ok ? t('r_copied') : ''); }); return; }
+      if (el.closest && el.closest('.opt')) {
+        var ob = el.closest('.opt'), stq = riskState();
+        var key = ob.getAttribute('data-q'), vv = Number(ob.getAttribute('data-v'));
+        var qq = RISK.filter(function (x) { return x.key === key; })[0];
+        var oo = qq.opts.filter(function (o) { return o.v === vv; })[0];
+        stq.urg[key] = { v: vv, red: !!oo.red, label: lang === 'ar' ? oo.ar : oo.en };
+        Array.prototype.forEach.call(document.querySelectorAll('.opt[data-q="' + key + '"]'), function (el) {
+          el.classList.toggle('on', Number(el.getAttribute('data-v')) === vv);
+        });
+        var er = $('#rErr'); if (er) er.textContent = '';
+        return;
+      }
     });
   }
 
@@ -1201,6 +1243,24 @@
   T.en.inv_bad = 'This invoice link is damaged or was cut short. Ask the clinic for a new one.';
   T.ar.inv_bad = 'رابط الفاتورة تالف أو مبتور. اطلب من العيادة رابطاً جديداً.';
 
+  T.en.cr_step1 = 'Step 1 of 2 - caries risk'; T.ar.cr_step1 = 'الخطوة 1 من 2 - خطر التسوس';
+  T.en.cr_title = 'Caries risk assessment'; T.ar.cr_title = 'تقييم خطر التسوس';
+  T.en.cr_sub = "The ADA caries risk form for patients over 6, in the dentist's own words. Tick one answer per line; the band follows the form's rule.";
+  T.ar.cr_sub = 'نموذج خطر التسوس لدى ADA لمن هم فوق 6 سنوات. اختر إجابة واحدة لكل سطر، والفئة تتبع قاعدة النموذج نفسه.';
+  T.en.cr_running = 'Running band'; T.ar.cr_running = 'الفئة الحالية';
+  T.en.cr_none = 'Nothing ticked yet'; T.ar.cr_none = 'لم يُختر شيء بعد';
+  T.en.cr_next = 'Continue to the urgency questions'; T.ar.cr_next = 'تابع إلى أسئلة الاستعجال';
+  T.en.cr_back = 'Back to the caries form'; T.ar.cr_back = 'رجوع إلى نموذج التسوس';
+  T.en.cr_err = 'Answer every line before continuing.'; T.ar.cr_err = 'أجب عن كل سطر قبل المتابعة.';
+  T.en.cr_step2 = 'Step 2 of 2 - urgency today'; T.ar.cr_step2 = 'الخطوة 2 من 2 - الاستعجال اليوم';
+  T.en.cr_caries_done = 'Caries risk answered'; T.ar.cr_caries_done = 'تمت الإجابة عن خطر التسوس';
+  T.en.cr_result = 'Result'; T.ar.cr_result = 'النتيجة';
+  T.en.cr_caries_l = 'Caries risk'; T.ar.cr_caries_l = 'خطر التسوس';
+  T.en.cr_urg_l = 'Urgency today'; T.ar.cr_urg_l = 'الاستعجال اليوم';
+  T.en.cr_caries_n = 'From the ADA form answers'; T.ar.cr_caries_n = 'من إجابات نموذج ADA';
+  T.en.cr_urg_n = 'From the three urgency questions'; T.ar.cr_urg_n = 'من أسئلة الاستعجال الثلاثة';
+  T.en.cr_src = 'Criteria from the ADA Caries Risk Assessment Form for patients over 6 (American Dental Association, 2009, revised 2011), used in our own words. The form rule: any high-risk finding makes the assessment high; otherwise any moderate finding makes it moderate; otherwise low. The dentist may raise or lower the band on clinical judgement.';
+  T.ar.cr_src = 'المعايير من نموذج تقييم خطر التسوس لدى جمعية طب الأسنان الأمريكية (2009، مراجعة 2011) لمن هم فوق 6 سنوات، بصياغتنا. قاعدة النموذج: أي عامل عالي الخطورة يجعل التقييم مرتفعاً، وإلا فأي عامل متوسط يجعله متوسطاً، وإلا فمنخفض. وللطبيب رفع الفئة أو خفضها بحكمه السريري.';
   T.en.acct_title = 'Your clinic on this device';
   T.ar.acct_title = '\u0639\u064a\u0627\u062f\u062a\u0643 \u0639\u0644\u0649 \u0647\u0630\u0627 \u0627\u0644\u062c\u0647\u0627\u0632';
   T.en.acct_edit = 'Edit details'; T.ar.acct_edit = '\u0639\u062f\u0651\u0644 \u0627\u0644\u0628\u064a\u0627\u0646\u0627\u062a';
@@ -1215,15 +1275,15 @@
   T.en.acct_saved = 'Saved.'; T.ar.acct_saved = '\u062a\u0645 \u0627\u0644\u062d\u0641\u0638.';
   T.en.risk_band_t = 'Where this sits';
   T.ar.risk_band_t = '\u0645\u0648\u0642\u0639 \u0627\u0644\u062d\u0627\u0644\u0629';
-  T.en.risk_band_note = 'A reading aid on the ADA risk categories, not a colour scheme published by the ADA or the WHO.';
-  T.ar.risk_band_note = '\u0645\u0633\u0627\u0639\u062f\u0629 \u0642\u0631\u0627\u0621\u0629 \u0639\u0644\u0649 \u0641\u0626\u0627\u062a \u0627\u0644\u062e\u0637\u0631 \u0644\u062f\u0649 ADA\u060c \u0648\u0644\u064a\u0633\u062a \u062a\u062f\u0631\u062c\u0627\u064b \u0644\u0648\u0646\u064a\u0627\u064b \u062a\u0646\u0634\u0631\u0647 ADA \u0623\u0648 WHO.';
+  T.en.risk_band_note = 'Green, yellow and red are the colours the ADA caries risk forms use for low, moderate and high. The WHO publishes no colour scheme.';
+  T.ar.risk_band_note = '\u0627\u0644\u0623\u062e\u0636\u0631 \u0648\u0627\u0644\u0623\u0635\u0641\u0631 \u0648\u0627\u0644\u0623\u062d\u0645\u0631 \u0647\u064a \u0623\u0644\u0648\u0627\u0646 \u0646\u0645\u0627\u0630\u062c ADA \u0644\u0641\u0626\u0627\u062a \u0627\u0644\u062e\u0637\u0631\u060c \u0648\u0644\u0627 \u062a\u0646\u0634\u0631 WHO \u0645\u062b\u0644 \u0647\u0630\u0627 \u0627\u0644\u062a\u062f\u0631\u062c.';
   T.en.risk_review = 'Follow-up';
   T.ar.risk_review = '\u0627\u0644\u0645\u0631\u0627\u062c\u0639\u0629';
   T.en.risk_review_val = 'every 3 to 12 months, shorter with higher risk';
   T.ar.risk_review_val = '\u0643\u0644 3 \u0625\u0644\u0649 12 \u0634\u0647\u0631\u0627\u064b\u060c \u0648\u0623\u0642\u0635\u0631 \u0643\u0644\u0645\u0627 \u0632\u0627\u062f \u0627\u0644\u062e\u0637\u0631';
   T.en.risk_short = '3 months'; T.ar.risk_short = '3 \u0634\u0647\u0648\u0631';
   T.en.risk_long = '12 months'; T.ar.risk_long = '12 \u0634\u0647\u0631\u0627\u064b';
-  T.en.risk_src = 'Risk bands: ADA Caries Risk Assessment forms (low, moderate, high). Interval: EFP S3 clinical practice guideline, 2022, supportive periodontal care at 3 to 12 months, tailored to the risk profile. The ADA and the WHO publish no colour scheme and no fixed recall interval by risk band. Your dentist sets the date, and a visit your dentist has already booked is not to be skipped.';
+  T.en.risk_src = 'Risk bands: ADA Caries Risk Assessment forms (low, moderate, high). Interval: EFP S3 clinical practice guideline, 2022, supportive periodontal care at 3 to 12 months, tailored to the risk profile. The ADA forms use green, yellow and red for the three bands; the WHO publishes no such scheme. Neither body publishes a fixed recall interval by band. Your dentist sets the date, and a visit your dentist has already booked is not to be skipped.';
   T.ar.risk_src = '\u0641\u0626\u0627\u062a \u0627\u0644\u062e\u0637\u0631: \u0646\u0645\u0627\u0630\u062c \u062a\u0642\u064a\u064a\u0645 \u062e\u0637\u0631 \u0627\u0644\u062a\u0633\u0648\u0633 \u0644\u062f\u0649 ADA (\u0645\u0646\u062e\u0641\u0636\u060c \u0645\u062a\u0648\u0633\u0637\u060c \u0645\u0631\u062a\u0641\u0639). \u0627\u0644\u0645\u062f\u0629: \u062f\u0644\u064a\u0644 EFP S3 \u0627\u0644\u0633\u0631\u064a\u0631\u064a\u060c 2022\u060c \u0631\u0639\u0627\u064a\u0629 \u062f\u0627\u0639\u0645\u0629 \u0643\u0644 3 \u0625\u0644\u0649 12 \u0634\u0647\u0631\u0627\u064b \u062d\u0633\u0628 \u0627\u0644\u062e\u0637\u0631. \u0644\u0627 \u062a\u0646\u0634\u0631 ADA \u0648\u0644\u0627 WHO \u062a\u062f\u0631\u062c\u0627\u064b \u0644\u0648\u0646\u064a\u0627\u064b \u0648\u0644\u0627 \u0645\u0648\u0639\u062f\u0627\u064b \u062b\u0627\u0628\u062a\u0627\u064b \u0644\u0644\u0645\u0631\u0627\u062c\u0639\u0629 \u062d\u0633\u0628 \u0627\u0644\u0641\u0626\u0629. \u0637\u0628\u064a\u0628\u0643 \u0647\u0648 \u0645\u0646 \u064a\u062d\u062f\u062f \u0627\u0644\u0645\u0648\u0639\u062f\u060c \u0648\u0644\u0627 \u064a\u064f\u062a\u062e\u0637\u0651\u0649 \u0645\u0648\u0639\u062f \u062d\u062f\u062f\u0647 \u0637\u0628\u064a\u0628\u0643.';
 
   /* ---------------- risk check ---------------- */
@@ -1259,100 +1319,6 @@
   ];
 
   function riskState() { var d = draft(); if (!d.risk) d.risk = {}; return d.risk; }
-
-  function riskLevel(r) {
-    var score = 0, red = false;
-    RISK.forEach(function (q) {
-      var a = r[q.key];
-      if (a == null) return;
-      var opt = q.opts.filter(function (o) { return o.v === a.v; })[0];
-      if (!opt) return;
-      score += opt.v;
-      if (opt.red) red = true;
-    });
-    if (red || score >= 4) return 'high';
-    if (score >= 2) return 'mid';
-    return 'low';
-  }
-
-  function renderRisk() {
-    var r = riskState();
-    var body = RISK.map(function (q) {
-      var opts = q.opts.map(function (o, i) {
-        var on = r[q.key] && r[q.key].v === o.v;
-        return '<button class="opt' + (on ? ' on' : '') + '" type="button" data-q="' + q.key + '" data-v="' + o.v + '">' +
-          '<span class="dot"></span><span>' + esc(lang === 'ar' ? o.ar : o.en) + '</span></button>';
-      }).join('');
-      return '<div class="risk-q"><div class="risk-qt">' + esc(lang === 'ar' ? q.q.ar : q.q.en) + '</div><div class="risk-opts">' + opts + '</div></div>';
-    }).join('');
-
-    $('#view').innerHTML =
-      '<div class="card">' +
-        '<h1 class="cl-h1">' + esc(t('r_title')) + '</h1>' +
-        '<p class="cl-sub">' + esc(t('r_sub')) + '</p>' +
-        '<label class="field"><span>' + esc(t('r_name')) + '</span><input id="rName" type="text" autocomplete="off" placeholder="' + esc(t('r_name_ph')) + '"></label>' +
-        '<div id="rQs" style="margin-top:14px">' + body + '</div>' +
-        '<button class="btn btn-primary btn-block" id="rGo" type="button" style="margin-top:6px">' + esc(t('r_finish')) + '</button>' +
-        '<div class="cl-err" id="rErr"></div>' +
-        '<p class="cl-hint">' + esc(t('r_note')) + '</p>' +
-      '</div>' +
-      '<div id="rOut"></div>';
-
-    $('#rQs').addEventListener('click', function (e) {
-      var b = e.target.closest('.opt');
-      if (!b) return;
-      var key = b.getAttribute('data-q'), v = Number(b.getAttribute('data-v'));
-      var q = RISK.filter(function (x) { return x.key === key; })[0];
-      var opt = q.opts.filter(function (o) { return o.v === v; })[0];
-      riskState()[key] = { v: v, red: !!opt.red, label: lang === 'ar' ? opt.ar : opt.en };
-      $$('.opt[data-q="' + key + '"]').forEach(function (el) { el.classList.toggle('on', Number(el.getAttribute('data-v')) === v); });
-      $('#rErr').textContent = '';
-    });
-    $('#rGo').addEventListener('click', finishRisk);
-  }
-
-  function finishRisk() {
-    var r = riskState(), name = ($('#rName').value || '').trim(), err = $('#rErr');
-    if (!name) { err.textContent = t('r_err_name'); return; }
-    var missing = RISK.some(function (q) { return !r[q.key]; });
-    if (missing) { err.textContent = t('r_err'); return; }
-    err.textContent = '';
-    var lvl = riskLevel(r);
-    var out = $('#rOut');
-    var msg = riskMessage(name, r, lvl);
-    out.innerHTML =
-      '<div class="risk-res lvl-' + lvl + '">' +
-        '<div class="lvl"><span class="tag">' + esc(t('r_result')) + '</span>' + esc(t('r_' + lvl + '_t')) + '</div>' +
-        '<p>' + esc(t('r_' + lvl)) + '</p>' +
-        (lvl === 'high' ? '<div class="redflag"><b>' + esc(t('r_redflag_t')) + '</b>' + esc(t('r_redflag')) + '</div>' : '') +
-        riskBar(lvl) +
-      '</div>' +
-      '<div class="card no-print">' +
-        '<a class="btn btn-coral btn-block" id="rWa" target="_blank" rel="noopener" href="' + esc(waLink(active.whatsapp, msg)) + '">' + esc(t('r_send')) + '</a>' +
-        '<div class="cl-actions">' +
-          '<button class="btn btn-ghost" id="rCopy" type="button">' + esc(t('r_copy')) + '</button>' +
-          '<button class="btn btn-ghost" id="rAgain" type="button">' + esc(t('r_again')) + '</button>' +
-        '</div>' +
-        '<div class="cl-msg" id="rMsg"></div>' +
-      '</div>';
-    $('#rCopy').addEventListener('click', function () { copyText(msg).then(function (ok) { flash($('#rMsg'), ok ? t('r_copied') : ''); }); });
-    $('#rAgain').addEventListener('click', function () { draft().risk = {}; renderRisk(); });
-    try { out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
-  }
-
-  function riskBar(lvl) {
-    var idx = { low: 0, mid: 1, high: 2 }[lvl];
-    var segs = ['low', 'mid', 'high'].map(function (k, i) {
-      return '<div class="rb-seg rb-' + k + (i === idx ? ' on' : '') + '">' + esc(t('r_' + k + '_t')) + '</div>';
-    }).join('');
-    return '<div class="riskbar">' +
-      '<div class="rb-head"><b>' + esc(t('risk_band_t')) + '</b><span>' + esc(t('risk_band_note')) + '</span></div>' +
-      '<div class="rb-track">' + segs + '</div>' +
-      '<div class="rb-scale"><span>' + esc(t('risk_short')) + '</span><span>' + esc(t('risk_long')) + '</span></div>' +
-      '<div class="rb-review"><b>' + esc(t('risk_review')) + ':</b> ' + esc(t('risk_review_val')) + '</div>' +
-      '<p class="rb-src">' + esc(t('risk_src')) + '</p>' +
-      '</div>';
-  }
 
   /* ---------------- the clinic's own account on this device ---------------- */
   var acctEdit = false;
@@ -1397,10 +1363,10 @@
     var panel = $('#clinicPanel');
     if (!panel) return;
     panel.addEventListener('click', function (e) {
-      var t = e.target;
-      if (t.id === 'acctEditBtn') { acctEdit = true; paintAccount(); return; }
-      if (t.id === 'acctCancel') { acctEdit = false; paintAccount(); return; }
-      if (t.id === 'acctSave') {
+      var t2 = e.target;
+      if (t2.id === 'acctEditBtn') { acctEdit = true; paintAccount(); return; }
+      if (t2.id === 'acctCancel') { acctEdit = false; paintAccount(); return; }
+      if (t2.id === 'acctSave') {
         var n = ($('#acctName').value || '').trim(), w = digits($('#acctWa').value);
         if (!n || w.length < 8) return;
         active.name_en = n; active.name_ar = n; active.whatsapp = w;
@@ -1411,11 +1377,11 @@
         paintBar(); paintNote(); paintAccount(); render();
         return;
       }
-      if (t.id === 'acctLink') {
+      if (t2.id === 'acctLink') {
         copyText(shareLink(active.code)).then(function (ok) { flash($('#unlMsg'), ok ? t('a_copied') : shareLink(active.code)); });
         return;
       }
-      if (t.id === 'acctForget') {
+      if (t2.id === 'acctForget') {
         if (!window.confirm(t('acct_forget_q'))) return;
         delete custom[active.code];
         S.set(NS + '.custom', custom);
@@ -1429,16 +1395,218 @@
     });
   }
 
-  function riskMessage(name, r, lvl) {
-    var ar = lang === 'ar', L = [];
-    L.push(ar ? 'تقييم حالة - Take-a-Bite' : 'Take-a-Bite risk check');
-    L.push((ar ? 'العيادة: ' : 'Clinic: ') + active.code);
-    L.push((ar ? 'المريض: ' : 'Patient: ') + name);
-    RISK.forEach(function (q, i) {
+  function riskLevel(r) {
+    var score = 0, red = false;
+    RISK.forEach(function (q) {
       var a = r[q.key];
+      if (a == null) return;
+      var opt = q.opts.filter(function (o) { return o.v === a.v; })[0];
+      if (!opt) return;
+      score += opt.v;
+      if (opt.red) red = true;
+    });
+    if (red || score >= 4) return 'high';
+    if (score >= 2) return 'mid';
+    return 'low';
+  }
+
+  /* ---- Stage 1: the ADA Caries Risk Assessment (form for patients over 6) ---- */
+  var CARIES = [
+    { id: 'fl', g: 'contrib', en: 'Fluoride exposure (water, supplements, professional applications, toothpaste)',
+      ar: 'التعرض للفلورايد (الماء أو المكملات أو التطبيقات المهنية أو المعجون)',
+      o: [['low', 'Yes', 'نعم'], ['high', 'No', 'لا']] },
+    { id: 'sug', g: 'contrib', en: 'Sugary foods or drinks, including juice, soft drinks, energy drinks and medicinal syrups',
+      ar: 'أطعمة أو مشروبات سكرية، بما فيها العصائر والمشروبات الغازية ومشروبات الطاقة والشراب الدوائي',
+      o: [['low', 'Mainly at mealtimes', 'أساساً مع الوجبات'], ['mod', 'Prolonged between meals', 'لفترات طويلة بين الوجبات'], ['high', 'Frequent, all day', 'متكرر طوال اليوم']] },
+    { id: 'sib', g: 'contrib', en: 'Caries in mother, caregiver or siblings (ages 6 to 14)',
+      ar: 'تسوس لدى الأم أو مقدم الرعاية أو الأشقاء (من 6 إلى 14 سنة)',
+      o: [['low', 'None in 24 months', 'لا شيء في 24 شهراً'], ['mod', 'In the last 7 to 23 months', 'في آخر 7 إلى 23 شهراً'], ['high', 'In the last 6 months', 'في آخر 6 أشهر']] },
+    { id: 'home', g: 'contrib', en: 'Dental home: a regular clinic the patient attends',
+      ar: 'عيادة منتظمة يتابع فيها المريض',
+      o: [['low', 'Yes', 'نعم'], ['mod', 'No', 'لا']] },
+    { id: 'needs', g: 'health', en: 'Special health care needs that limit oral care',
+      ar: 'احتياجات صحية خاصة تحدّ من العناية بالفم',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes, over 14', 'نعم، فوق 14'], ['high', 'Yes, 6 to 14', 'نعم، من 6 إلى 14']] },
+    { id: 'chemo', g: 'health', en: 'Chemotherapy or radiation therapy',
+      ar: 'علاج كيميائي أو إشعاعي',
+      o: [['low', 'No', 'لا'], ['high', 'Yes', 'نعم']] },
+    { id: 'eat', g: 'health', en: 'Eating disorder',
+      ar: 'اضطراب في الأكل',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'meds', g: 'health', en: 'Medicines that reduce saliva',
+      ar: 'أدوية تقلّل اللعاب',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'drug', g: 'health', en: 'Drug or alcohol misuse',
+      ar: 'إساءة استخدام أدوية أو كحول',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'new36', g: 'clinical', en: 'New cavities or fillings in the last 36 months',
+      ar: 'تسوس أو حشوات جديدة في آخر 36 شهراً',
+      o: [['low', 'None', 'لا شيء'], ['mod', '1 or 2', 'واحد أو اثنان'], ['high', '3 or more', 'ثلاثة أو أكثر']] },
+    { id: 'cav', g: 'clinical', en: 'Cavities or fillings visible now, on X-ray or in the mouth',
+      ar: 'تسوس أو حشوات ظاهرة الآن، بالأشعة أو في الفم',
+      o: [['low', 'None', 'لا شيء'], ['mod', '1 or 2', 'واحد أو اثنان'], ['high', '3 or more', 'ثلاثة أو أكثر']] },
+    { id: 'miss', g: 'clinical', en: 'Teeth lost to decay in the last 36 months',
+      ar: 'أسنان فُقدت بسبب التسوس في آخر 36 شهراً',
+      o: [['low', 'No', 'لا'], ['high', 'Yes', 'نعم']] },
+    { id: 'plaque', g: 'clinical', en: 'Visible plaque', ar: 'جير أو بلاك ظاهر',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'morph', g: 'clinical', en: 'Tooth shape that makes cleaning hard',
+      ar: 'شكل أسنان يصعّب التنظيف',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'inter', g: 'clinical', en: 'Fillings between the teeth', ar: 'حشوات بين الأسنان',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'root', g: 'clinical', en: 'Exposed root surfaces', ar: 'أسطح جذور مكشوفة',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'over', g: 'clinical', en: 'Fillings with overhangs, open margins or food packing',
+      ar: 'حشوات بحواف زائدة أو غير محكمة أو احتباس طعام',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'appl', g: 'clinical', en: 'Fixed or removable brace or appliance',
+      ar: 'تقويم أو جهاز ثابت أو متحرك',
+      o: [['low', 'No', 'لا'], ['mod', 'Yes', 'نعم']] },
+    { id: 'dry', g: 'clinical', en: 'Severe dry mouth', ar: 'جفاف شديد في الفم',
+      o: [['low', 'No', 'لا'], ['high', 'Yes', 'نعم']] }
+  ];
+  var CARIES_GROUPS = [
+    ['contrib', 'Contributing conditions', 'عوامل مساعدة'],
+    ['health', 'General health', 'الصحة العامة'],
+    ['clinical', 'Clinical findings', 'الفحص السريري']
+  ];
+
+  function cariesBand(c) {
+    var any = false, high = false, mod = false;
+    CARIES.forEach(function (q) {
+      var v = c[q.id];
+      if (!v) return;
+      any = true;
+      if (v === 'high') high = true;
+      if (v === 'mod') mod = true;
+    });
+    if (high) return 'high';
+    if (mod) return 'mod';
+    return any ? 'low' : null;
+  }
+
+  function riskState() { var d = draft(); if (!d.risk) d.risk = { stage: 1, caries: {}, urg: {} }; return d.risk; }
+
+  function renderRisk() {
+    var st = riskState();
+    if (!st.stage) st.stage = 1;
+    if (!st.caries) st.caries = {};
+    if (!st.urg) st.urg = {};
+    if (st.stage === 1) return renderCariesStage(st);
+    if (st.stage === 2) return renderUrgStage(st);
+    return renderRiskResult(st);
+  }
+
+  function renderCariesStage(st) {
+    var done = Object.keys(st.caries).length;
+    var body = CARIES_GROUPS.map(function (g) {
+      var rows = CARIES.filter(function (q) { return q.g === g[0]; }).map(function (q) {
+        var opts = q.o.map(function (o) {
+          var on = st.caries[q.id] === o[0];
+          return '<button class="cr-opt cr-' + o[0] + (on ? ' on' : '') + '" type="button" data-c="' + q.id + '" data-v="' + o[0] + '">' + esc(lang === 'ar' ? o[2] : o[1]) + '</button>';
+        }).join('');
+        return '<div class="cr-row"><div class="cr-q">' + esc(lang === 'ar' ? q.ar : q.en) + '</div><div class="cr-opts">' + opts + '</div></div>';
+      }).join('');
+      return '<details class="cr-group" open><summary>' + esc(lang === 'ar' ? g[2] : g[1]) + '</summary>' + rows + '</details>';
+    }).join('');
+    var band = cariesBand(st.caries);
+    $('#view').innerHTML =
+      '<div class="card">' +
+        '<div class="cl-sec" style="margin-top:0"><span>' + esc(t('cr_step1')) + '</span><small>' + esc(done + '/' + CARIES.length) + '</small></div>' +
+        '<h1 class="cl-h1">' + esc(t('cr_title')) + '</h1>' +
+        '<p class="cl-sub">' + esc(t('cr_sub')) + '</p>' +
+        '<label class="field"><span>' + esc(t('r_name')) + '</span><input id="rName" type="text" autocomplete="off" placeholder="' + esc(t('r_name_ph')) + '"></label>' +
+        '<div id="crBody">' + body + '</div>' +
+        '<div class="cr-sum"><span>' + esc(t('cr_running')) + '</span><b class="cr-badge cr-' + (band || 'none') + '">' + esc(band ? t('r_' + band + '_t') : t('cr_none')) + '</b></div>' +
+        '<button class="btn btn-primary btn-block" id="crNext" type="button" style="margin-top:12px">' + esc(t('cr_next')) + '</button>' +
+        '<div class="cl-err" id="crErr"></div>' +
+        '<p class="cl-hint">' + esc(t('cr_src')) + '</p>' +
+      '</div>';
+  }
+
+  function renderUrgStage(st) {
+    var r = st.urg;
+    var body = RISK.map(function (q) {
+      var opts = q.opts.map(function (o) {
+        var on = r[q.key] && r[q.key].v === o.v;
+        return '<button class="opt' + (on ? ' on' : '') + '" type="button" data-q="' + q.key + '" data-v="' + o.v + '">' +
+          '<span class="dot"></span><span>' + esc(lang === 'ar' ? o.ar : o.en) + '</span></button>';
+      }).join('');
+      return '<div class="risk-q"><div class="risk-qt">' + esc(lang === 'ar' ? q.q.ar : q.q.en) + '</div><div class="risk-opts">' + opts + '</div></div>';
+    }).join('');
+    $('#view').innerHTML =
+      '<div class="card">' +
+        '<div class="cl-sec" style="margin-top:0"><span>' + esc(t('cr_step2')) + '</span><small>' + esc(t('cr_caries_done')) + '</small></div>' +
+        '<h1 class="cl-h1">' + esc(t('r_title')) + '</h1>' +
+        '<p class="cl-sub">' + esc(t('r_sub')) + '</p>' +
+        '<div id="rQs">' + body + '</div>' +
+        '<button class="btn btn-primary btn-block" id="rGo" type="button" style="margin-top:6px">' + esc(t('r_finish')) + '</button>' +
+        '<button class="btn btn-ghost btn-sm btn-block" id="rBack" type="button" style="margin-top:8px">' + esc(t('cr_back')) + '</button>' +
+        '<div class="cl-err" id="rErr"></div>' +
+        '<p class="cl-hint">' + esc(t('r_note')) + '</p>' +
+      '</div>';
+  }
+
+  function renderRiskResult(st) {
+    var lvl = riskLevel(st.urg), band = cariesBand(st.caries) || 'low';
+    var out = $('#view');
+    out.innerHTML =
+      '<div class="card">' +
+        '<div class="cl-sec" style="margin-top:0"><span>' + esc(t('cr_result')) + '</span></div>' +
+        '<div class="res-2">' +
+          '<div class="res-box res-caries res-' + band + '">' +
+            '<div class="res-k">' + esc(t('cr_caries_l')) + '</div>' +
+            '<div class="res-v">' + esc(t('r_' + band + '_t')) + '</div>' +
+            '<div class="res-n">' + esc(t('cr_caries_n')) + '</div>' +
+          '</div>' +
+          '<div class="res-box res-urg res-' + lvl + '">' +
+            '<div class="res-k">' + esc(t('cr_urg_l')) + '</div>' +
+            '<div class="res-v">' + esc(t('r_' + lvl + '_t')) + '</div>' +
+            '<div class="res-n">' + esc(t('cr_urg_n')) + '</div>' +
+          '</div>' +
+        '</div>' +
+        (lvl === 'high' ? '<div class="redflag" style="margin-top:12px"><b>' + esc(t('r_redflag_t')) + '</b>' + esc(t('r_redflag')) + '</div>' : '') +
+        '<p class="cl-sub" style="margin-top:12px">' + esc(t('r_' + lvl)) + '</p>' +
+        riskBar(band) +
+        '<div class="cl-actions" style="margin-top:14px">' +
+          '<a class="btn btn-coral" id="rWa" target="_blank" rel="noopener" href="' + esc(waLink(active.whatsapp, riskMessage(st))) + '">' + esc(t('r_send')) + '</a>' +
+          '<button class="btn btn-ghost" id="rCopy" type="button">' + esc(t('r_copy')) + '</button>' +
+        '</div>' +
+        '<button class="btn btn-ghost btn-sm btn-block" id="rAgain" type="button" style="margin-top:8px">' + esc(t('r_again')) + '</button>' +
+        '<div class="cl-msg" id="rMsg"></div>' +
+      '</div>';
+  }
+
+  function riskBar(band) {
+    var idx = { low: 0, mid: 1, high: 2 }[band] || 0;
+    var keys = ['low', 'mid', 'high'];
+    var segs = keys.map(function (k, i) {
+      return '<div class="rb-seg rb-' + k + (i === idx ? ' on' : '') + '">' + esc(t('r_' + k + '_t')) + '</div>';
+    }).join('');
+    return '<div class="riskbar">' +
+      '<div class="rb-head"><b>' + esc(t('risk_band_t')) + '</b><span>' + esc(t('risk_band_note')) + '</span></div>' +
+      '<div class="rb-track">' + segs + '</div>' +
+      '<div class="rb-scale"><span>' + esc(t('risk_short')) + '</span><span>' + esc(t('risk_long')) + '</span></div>' +
+      '<div class="rb-review"><b>' + esc(t('risk_review')) + ':</b> ' + esc(t('risk_review_val')) + '</div>' +
+      '<p class="rb-src">' + esc(t('risk_src')) + '</p>' +
+      '</div>';
+  }
+
+  function riskMessage(st) {
+    var ar = lang === 'ar', L = [], band = cariesBand(st.caries) || 'low', lvl = riskLevel(st.urg);
+    L.push(ar ? 'تقييم - Take-a-Bite' : 'Take-a-Bite assessment');
+    L.push((ar ? 'العيادة: ' : 'Clinic: ') + active.code);
+    var nameEl = $('#rName');
+    L.push((ar ? 'المريض: ' : 'Patient: ') + ((nameEl && nameEl.value.trim()) || '-'));
+    L.push((ar ? 'خطر التسوس (نموذج ADA): ' : 'Caries risk (ADA form): ') + t('r_' + band + '_t'));
+    L.push((ar ? 'درجة الاستعجال: ' : 'Urgency: ') + t('r_' + lvl + '_t'));
+    L.push('');
+    L.push(ar ? 'إجابات الاستعجال:' : 'Urgency answers:');
+    RISK.forEach(function (q, i) {
+      var a = st.urg[q.key];
       L.push((i + 1) + '. ' + (ar ? q.q.ar : q.q.en) + ' ' + (a ? a.label : '-'));
     });
-    L.push((ar ? 'المستوى: ' : 'Risk level: ') + t('r_' + lvl + '_t'));
     return L.join('\n');
   }
 
