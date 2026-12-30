@@ -22,6 +22,9 @@
   var lang = (qs.get('lang') || S.get(NS + '.lang') || 'en') === 'ar' ? 'ar' : 'en';
   function t(k) { var v = (T[lang] && T[lang][k] != null) ? T[lang][k] : T.en[k]; return v == null ? k : v; }
   function isPublic(c) { return !!(c && c.kind === 'public'); }
+  // A clinic we list from its own published details but which has not signed up:
+  // not a customer, so the patient-made disclaimer goes on every quote.
+  function isListed(c) { return !!(c && c.kind === 'listed'); }
   function telLink(c) { return 'tel:' + String(c.phone || c.whatsapp || '').replace(/[^\d+]/g, ''); }
   function nm(c) { return lang === 'ar' ? (c.name_ar || c.name_en) : (c.name_en || c.name_ar); }
 
@@ -132,7 +135,7 @@
       unl_sum: 'Use an unlisted clinic', unl_name: 'Clinic name', unl_wa: 'WhatsApp number',
       unl_make: 'Create clinic link', unl_area: 'Area', unl_city: 'City (optional)', unl_made: 'Clinic link ready. Copy it and share it with the clinic.',
       unl_need: 'Enter the clinic name, the WhatsApp number and the area.',
-      sample: 'Sample', verified: 'Verified', lock_note: 'Locked to this clinic',
+      verified: 'Verified', lock_note: 'Locked to this clinic',
       switch_q: 'Switch clinic?',
       switch_body: 'This link is locked to CLINIC. Details already typed here stay with CLINIC and will not follow you.',
       no_clinic: 'Choose a clinic', clinic_list: 'Clinics', no_match: 'No clinic matches that.',
@@ -200,7 +203,7 @@
       unl_sum: 'عيادة غير موجودة في القائمة', unl_name: 'اسم العيادة', unl_wa: 'رقم واتساب',
       unl_make: '\u0623\u0646\u0634\u0626 \u0631\u0627\u0628\u0637 \u0627\u0644\u0639\u064a\u0627\u062f\u0629', unl_area: '\u0627\u0644\u0645\u0646\u0637\u0642\u0629', unl_city: '\u0627\u0644\u0645\u062f\u064a\u0646\u0629 (\u0627\u062e\u062a\u064a\u0627\u0631\u064a)', unl_made: 'الرابط جاهز. انسخه وأرسله للعيادة.',
       unl_need: '\u0627\u0643\u062a\u0628 \u0627\u0633\u0645 \u0627\u0644\u0639\u064a\u0627\u062f\u0629 \u0648\u0631\u0642\u0645 \u0648\u0627\u062a\u0633\u0627\u0628 \u0648\u0627\u0644\u0645\u0646\u0637\u0642\u0629.',
-      sample: 'نموذج', verified: 'موثّقة', lock_note: 'مقفول على هذه العيادة',
+      verified: 'موثّقة', lock_note: 'مقفول على هذه العيادة',
       switch_q: 'تبديل العيادة؟',
       switch_body: 'هذا الرابط مقفول على CLINIC. ما كُتب هنا يبقى مع CLINIC ولا ينتقل معك.',
       no_clinic: 'اختر عيادة', clinic_list: 'العيادات', no_match: 'لا توجد عيادة مطابقة.',
@@ -331,6 +334,15 @@
       n.innerHTML = '<span>' + esc(t('pub_note')) + ' <a href="' + esc(active.source || '#') + '" target="_blank" rel="noopener">' + esc(t('source')) + ': ' + esc(String(active.source || '').replace(/^https?:\/\//, '').split('/')[0]) + '</a></span>';
       return;
     }
+    if (isListed(active)) {
+      if (!active.source) { n.hidden = true; return; }
+      var host2 = String(active.source).replace(/^https?:\/\//, '').split('/')[0];
+      n.hidden = false;
+      n.className = 'cl-note cl-prov';
+      n.innerHTML = '<a href="' + esc(active.source) + '" target="_blank" rel="noopener">' + esc(t('source')) + ': ' + esc(host2) + '</a>';
+      return;
+    }
+    n.className = 'cl-note';
     if (active.verified) { n.hidden = true; return; }
     if (active.source) {
       var host = active.source.replace(/^https?:\/\//, '').split('/')[0];
@@ -338,7 +350,6 @@
     } else if (active.custom) {
       msgs.push(esc(t('unl_note')));
     } else {
-      msgs.push(esc(t('sample_note')));
     }
     n.hidden = false;
     n.innerHTML = msgs.map(function (m) { return '<span>' + m + '</span>'; }).join(' ');
@@ -355,8 +366,7 @@
       var on = active && c.code === active.code;
       var badge = isPublic(c) ? '<span class="cl-badge pub2">' + esc(t('pub_badge')) + '</span>'
         : c.verified ? '<span class="cl-badge ok">' + esc(t('verified')) + '</span>'
-        : (c.source ? '<span class="cl-badge pub">' + esc(t('public_badge')) + '</span>'
-        : '<span class="cl-badge">' + esc(t('sample')) + '</span>');
+        : '';
       var meta = [c.code, c.area, c.city].filter(Boolean).join(' - ');
       return '<li><button class="cl-item' + (on ? ' on' : '') + '" data-code="' + esc(c.code) + '" type="button">' +
         '<span><span class="cl-iname">' + esc(nm(c)) + '</span><span class="cl-imeta">' + esc(meta) + '</span></span>' +
@@ -804,7 +814,7 @@
       var rows = p.it.map(function (r, i) {
         return '<tr><td>' + (i + 1) + '. ' + esc(r[0]) + '</td><td class="px">' + money(r[1]) + '</td></tr>';
       }).join('');
-      var pub = isPublic(c);
+      var pub = isPublic(c) || isListed(c);
       var contactLine = c.whatsapp ? esc(ar ? 'واتساب ' : 'WhatsApp ') + ltr('+' + digits(c.whatsapp))
         : (c.phone ? esc(ar ? 'هاتف ' : 'Tel ') + ltr(c.phone) : '');
       var clinicLine = [
@@ -829,8 +839,10 @@
         (p.nt ? '<div class="inv-pt" style="margin-top:10px">' + esc(p.nt) + '</div>' : '') +
         (feeApplies() ? '<div class="cl-fee">' + esc(feeText()) + '</div>' : '') +
         '<div class="inv-small">' + esc(t('inv_small')) + '</div>' +
-        (pub
+        (isPublic(c)
           ? '<div class="inv-affil">' + esc(t('affil').replace('{c}', nm(c))) + '</div>'
+          : isListed(c)
+          ? '<div class="inv-affil">' + esc(t('patient_made').replace('{c}', nm(c))) + '</div>'
           : '<div class="powered">' + esc(t('powered')) + ' <a href="' + esc(new URL('index.html', location.href).toString()) + '">Take-a-Bite</a></div>') +
       '</div>';
 
@@ -1263,8 +1275,8 @@
   function feeText() { return (FEE[lang] || FEE.en).replace('15', String(feeAmount())); }
   function feeApplies() { return !!(active && active.verified); }
 
-  T.en.sample_note = 'Sample clinic. The number is a placeholder and nothing reaches anyone.';
-  T.ar.sample_note = 'عيادة نموذجية. الرقم بديل ولا يصل منه شيء لأحد.';
+  T.en.patient_made = 'Made by the patient with the Take-a-Bite tool. {c} did not issue this quote and has not agreed to these prices.';
+  T.ar.patient_made = 'أنشأها المريض بأداة Take-a-Bite. {c} لم تصدر هذا العرض ولم توافق على هذه الأسعار.';
   T.en.unl_note = 'Unlisted clinic, added on this device. Its details travel inside the link you share.';
   T.ar.unl_note = 'عيادة غير مسجّلة، أُضيفت على هذا الجهاز. بياناتها داخل الرابط الذي تشاركه.';
   T.en.unl_copy_link = 'Copy clinic link';

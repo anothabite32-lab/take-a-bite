@@ -426,3 +426,12 @@ html[data-theme="dark"] .inv-affil { border-color: #2b3a47; color: #93a6b4; }
 /* phone fields stay left-to-right so a leading + never jumps, but sit on the
    label side in Arabic rather than floating to the far left of the form. */
 html[dir="rtl"] input[dir="ltr"] { text-align: right; }
+
+/* a listed clinic: real, sourced, but not a customer */
+.cl-badge.lst { background: #eceff3; color: #4a5a68; }
+html[data-theme="dark"] .cl-badge.lst { background: #26333d; color: #b6c6d2; }
+
+/* a listed clinic's provenance: a quiet source link, not a warning */
+.cl-note.cl-prov { background: none; border: 0; padding: 0 2px; margin-top: 6px; }
+.cl-note.cl-prov a { font-size: .74rem; color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.cl-note.cl-prov a:hover { color: var(--blue-dark); }
