@@ -84,6 +84,9 @@
     return v.toLocaleString('en-US', { maximumFractionDigits: 2 });
   }
   function digits(s) { return String(s || '').replace(/[^\d]/g, ''); }
+  // Numbers and Latin runs inside Arabic text: keep them in one left-to-right run so the
+  // bidi algorithm cannot move a '+' or a '-' to the wrong end.
+  function ltr(x) { return '<bdi dir="ltr">' + esc(x) + '</bdi>'; }
   function waLink(number, text) {
     return 'https://wa.me/' + digits(number) + '?text=' + encodeURIComponent(text);
   }
@@ -547,7 +550,7 @@
         '<p class="cl-sub">' + esc(t('q_sub')) + '</p>' +
         '<div class="cl-grid2">' +
           '<label class="field"><span>' + esc(t('q_patient')) + '</span><input id="qName" type="text" autocomplete="off" value="' + esc(formMemo.name) + '" placeholder="' + esc(t('q_patient_ph')) + '"></label>' +
-          '<label class="field"><span>' + esc(t('q_phone')) + '</span><input id="qPhone" type="tel" autocomplete="off" value="' + esc(formMemo.phone) + '" placeholder="' + esc(t('q_phone_ph')) + '"></label>' +
+          '<label class="field"><span>' + esc(t('q_phone')) + '</span><input id="qPhone" type="tel" dir="ltr" autocomplete="off" value="' + esc(formMemo.phone) + '" placeholder="' + esc(t('q_phone_ph')) + '"></label>' +
         '</div>' +
         '<div class="cl-sec"><span>' + esc(t('q_lines')) + '</span><small>' + esc(t('q_price_hint')) + '</small></div>' +
         '<div class="cl-rows" id="qRows">' + d.lines.map(rowHtml).join('') + '</div>' +
@@ -558,7 +561,7 @@
           '<label class="field"><span>' + esc(t('q_disc')) + '</span><input id="qDisc" type="text" inputmode="decimal" autocomplete="off" placeholder="0" value="' + esc(d.disc || '') + '"></label>' +
           '<label class="field"><span>' + esc(t('q_notes')) + '</span><input id="qNotes" type="text" autocomplete="off" value="' + esc(formMemo.notes) + '" placeholder="' + esc(t('q_notes_ph')) + '"></label>' +
         '</div>' +
-        '<div class="cl-total"><span>' + esc(t('q_total')) + '</span><b><span id="qTotal">' + money(quoteTotal(d)) + '</span> ' + esc(data.currency || 'EGP') + '</b></div>' +
+        '<div class="cl-total"><span>' + esc(t('q_total')) + '</span><b><bdi dir="ltr"><span id="qTotal">' + money(quoteTotal(d)) + '</span> ' + esc(data.currency || 'EGP') + '</bdi></b></div>' +
         (feeApplies() ? '<div class="cl-fee">' + esc(feeText()) + '</div>' : '') +
         '<button class="btn btn-primary btn-block" id="qGo" type="button" style="margin-top:14px">' + esc(t('q_submit')) + '</button>' +
         '<div class="cl-err" id="qErr"></div>' +
@@ -802,26 +805,26 @@
         return '<tr><td>' + (i + 1) + '. ' + esc(r[0]) + '</td><td class="px">' + money(r[1]) + '</td></tr>';
       }).join('');
       var pub = isPublic(c);
-      var contactLine = c.whatsapp ? (ar ? 'واتساب ' : 'WhatsApp ') + '+' + digits(c.whatsapp)
-        : (c.phone ? (ar ? 'هاتف ' : 'Tel ') + c.phone : '');
+      var contactLine = c.whatsapp ? esc(ar ? 'واتساب ' : 'WhatsApp ') + ltr('+' + digits(c.whatsapp))
+        : (c.phone ? esc(ar ? 'هاتف ' : 'Tel ') + ltr(c.phone) : '');
       var clinicLine = [
-        pub ? '' : nm(c),
-        [c.area, c.city].filter(Boolean).join(', '),
+        pub ? '' : esc(nm(c)),
+        esc([c.area, c.city].filter(Boolean).join(', ')),
         contactLine,
-        c.instapay_handle ? t('inv_paid') + ': ' + c.instapay_handle : ''
-      ].filter(Boolean).map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('');
+        c.instapay_handle ? esc(t('inv_paid') + ': ') + ltr(c.instapay_handle) : ''
+      ].filter(Boolean).map(function (x) { return '<div>' + x + '</div>'; }).join('');
 
       var html = '<div class="inv" id="invRoot">' +
         '<div class="inv-head">' +
           '<div><div class="inv-brand">' + esc(pub ? nm(c) : 'Take-a-Bite') + '</div><div class="inv-clinic">' + clinicLine + '</div></div>' +
           '<div class="inv-qid"><b>' + esc(p.id) + '</b>' + esc(dstr) + '</div>' +
         '</div>' +
-        '<div class="inv-pt"><b>' + esc(t('inv_to')) + ':</b> ' + esc(p.n) + (p.p ? ' &middot; ' + esc(p.p) : '') + '</div>' +
+        '<div class="inv-pt"><b>' + esc(t('inv_to')) + ':</b> ' + esc(p.n) + (p.p ? ' &middot; ' + ltr(p.p) : '') + '</div>' +
         '<table class="inv-tbl"><thead><tr><th>' + esc(t('inv_item')) + '</th><th class="px">' + esc(t('inv_price')) + '</th></tr></thead><tbody>' + rows + '</tbody></table>' +
         '<div class="inv-tot">' +
-          '<div><span>' + esc(t('inv_sub')) + '</span><span>' + money(sub) + ' ' + esc(p.cur) + '</span></div>' +
-          (p.d ? '<div><span>' + esc(t('inv_disc')) + '</span><span>-' + money(p.d) + ' ' + esc(p.cur) + '</span></div>' : '') +
-          '<div class="grand"><span>' + esc(t('inv_total')) + '</span><span>' + money(p.t) + ' ' + esc(p.cur) + '</span></div>' +
+          '<div><span>' + esc(t('inv_sub')) + '</span><span>' + ltr(money(sub) + ' ' + p.cur) + '</span></div>' +
+          (p.d ? '<div><span>' + esc(t('inv_disc')) + '</span><span>' + ltr('-' + money(p.d) + ' ' + p.cur) + '</span></div>' : '') +
+          '<div class="grand"><span>' + esc(t('inv_total')) + '</span><span>' + ltr(money(p.t) + ' ' + p.cur) + '</span></div>' +
         '</div>' +
         (p.nt ? '<div class="inv-pt" style="margin-top:10px">' + esc(p.nt) + '</div>' : '') +
         (feeApplies() ? '<div class="cl-fee">' + esc(feeText()) + '</div>' : '') +
@@ -1267,7 +1270,7 @@
   T.en.unl_copy_link = 'Copy clinic link';
   T.ar.unl_copy_link = '\u0627\u0646\u0633\u062e \u0631\u0627\u0628\u0637 \u0627\u0644\u0639\u064a\u0627\u062f\u0629';
   T.en.unl_mail = 'Send my details to Take-a-Bite';
-  T.ar.unl_mail = '\u0623\u0631\u0633\u0644 \u0628\u064a\u0627\u0646\u0627\u062a\u064a \u0644\u0640 Take-a-Bite';
+  T.ar.unl_mail = 'أرسل بياناتي إلى Take-a-Bite';
   T.en.unl_copy_json = 'Copy clinic details';
   T.ar.unl_copy_json = '\u0627\u0646\u0633\u062e \u0628\u064a\u0627\u0646\u0627\u062a \u0627\u0644\u0639\u064a\u0627\u062f\u0629';
   T.en.unl_mail_note = 'The link works now, on any phone. Sending the details lets Take-a-Bite add the clinic to the main list so it shows up in everyone else\u2019s dropdown.';
@@ -1280,12 +1283,12 @@
   T.ar.inv_bad = 'رابط الفاتورة تالف أو مبتور. اطلب من العيادة رابطاً جديداً.';
 
   T.en.affil = 'Made with the Take-a-Bite clinic tool. Not affiliated with {c}.';
-  T.ar.affil = '\u0623\u064f\u0646\u0634\u0626\u062a \u0628\u0623\u062f\u0627\u0629 Take-a-Bite \u0644\u0644\u0639\u064a\u0627\u062f\u0627\u062a. \u0644\u0627 \u0639\u0644\u0627\u0642\u0629 \u0644\u0647\u0627 \u0628\u0640 {c}.';
+  T.ar.affil = 'أُنشئت بأداة Take-a-Bite للعيادات. لا علاقة لها ب{c}.';
   T.en.inv_copy2_sub_call = 'Call the clinic with the totals, or copy the summary.';
   T.ar.inv_copy2_sub_call = '\u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0639\u064a\u0627\u062f\u0629 \u0628\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u060c \u0623\u0648 \u0627\u0646\u0633\u062e \u0627\u0644\u0645\u0644\u062e\u0635.';
   T.en.pub_badge = 'Public'; T.ar.pub_badge = '\u062d\u0643\u0648\u0645\u064a';
   T.en.pub_note = 'Public hospital. Call the number; it does not take WhatsApp quotes, and it is not a Take-a-Bite customer.';
-  T.ar.pub_note = '\u0645\u0633\u062a\u0634\u0641\u0649 \u062d\u0643\u0648\u0645\u064a. \u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0631\u0642\u0645\u061b \u0644\u0627 \u064a\u0633\u062a\u0642\u0628\u0644 \u0639\u0631\u0648\u0636 \u0648\u0627\u062a\u0633\u0627\u0628\u060c \u0648\u0644\u064a\u0633 \u0639\u0645\u064a\u0644\u0627\u064b \u0644\u0640 Take-a-Bite.';
+  T.ar.pub_note = '\u0645\u0633\u062a\u0634\u0641\u0649 \u062d\u0643\u0648\u0645\u064a. \u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0631\u0642\u0645\u061b \u0644\u0627 \u064a\u0633\u062a\u0642\u0628\u0644 \u0639\u0631\u0648\u0636 \u0648\u0627\u062a\u0633\u0627\u0628\u060c \u0648\u0644\u064a\u0633 \u0645\u0646 \u0639\u0645\u0644\u0627\u0621 Take-a-Bite.';
   T.en.call_clinic = 'Call the clinic'; T.ar.call_clinic = '\u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0639\u064a\u0627\u062f\u0629';
   T.en.undo_line = 'Line removed'; T.ar.undo_line = '\u062d\u064f\u0630\u0641 \u0627\u0644\u0633\u0637\u0631';
   T.en.undo_clear = 'Form cleared'; T.ar.undo_clear = '\u062a\u0645 \u062a\u0641\u0631\u064a\u063a \u0627\u0644\u0646\u0645\u0648\u0630\u062c';
@@ -1380,13 +1383,13 @@
         '<div class="cl-sec" style="margin:0 0 6px">' + esc(t('acct_title')) + '</div>';
       if (acctEdit) {
         h += '<label class="field"><span>' + esc(t('unl_name')) + '</span><input id="acctName" type="text" value="' + esc(active.name_en) + '"></label>' +
-          '<label class="field"><span>' + esc(t('unl_wa')) + '</span><input id="acctWa" type="tel" value="' + esc(digits(active.whatsapp)) + '"></label>' +
+          '<label class="field"><span>' + esc(t('unl_wa')) + '</span><input id="acctWa" type="tel" dir="ltr" value="' + esc(digits(active.whatsapp)) + '"></label>' +
           '<div class="cl-grid2"><label class="field"><span>' + esc(t('unl_area')) + '</span><input id="acctArea" type="text" value="' + esc(active.area || '') + '"></label>' +
           '<label class="field"><span>' + esc(t('unl_city')) + '</span><input id="acctCity" type="text" value="' + esc(active.city || '') + '"></label></div>' +
           '<div class="cl-actions"><button class="btn btn-primary btn-sm" id="acctSave" type="button">' + esc(t('acct_save')) + '</button>' +
           '<button class="btn btn-ghost btn-sm" id="acctCancel" type="button">' + esc(t('acct_cancel')) + '</button></div>';
       } else {
-        h += '<p class="cl-hint" style="margin:0 0 8px">' + esc(active.name_en) + ' &middot; +' + esc(digits(active.whatsapp)) +
+        h += '<p class="cl-hint" style="margin:0 0 8px">' + esc(active.name_en) + ' &middot; ' + ltr('+' + digits(active.whatsapp)) +
           (active.area || active.city ? ' &middot; ' + esc([active.area, active.city].filter(Boolean).join(', ')) : '') + '</p>' +
           '<div class="cl-actions"><button class="btn btn-ghost btn-sm" id="acctEditBtn" type="button">' + esc(t('acct_edit')) + '</button>' +
           '<button class="btn btn-ghost btn-sm" id="acctLink" type="button">' + esc(t('unl_copy_link')) + '</button></div>' +
@@ -1399,7 +1402,7 @@
       h += '<div style="border-top:1px solid var(--cream);margin-top:12px;padding-top:10px">' +
         '<div class="cl-sec" style="margin:0 0 4px">' + esc(t('acct_ledger')) + '</div><ul class="cl-list" style="max-height:140px">' +
         led.slice(0, 8).map(function (r) {
-          return '<li style="padding:3px 2px;font-size:.8rem;color:var(--muted)">' + esc(r.id) + ' &middot; ' + esc(r.ini) + ' &middot; ' + money(r.total) + ' ' + esc(data.currency || 'EGP') + '</li>';
+          return '<li style="padding:3px 2px;font-size:.8rem;color:var(--muted)">' + ltr(r.id) + ' &middot; ' + esc(r.ini) + ' &middot; ' + ltr(money(r.total) + ' ' + (data.currency || 'EGP')) + '</li>';
         }).join('') + '</ul></div>';
     }
     box.innerHTML = h;

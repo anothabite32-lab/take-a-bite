@@ -422,3 +422,7 @@ html[data-theme="dark"] .res-high { background: #2c1c19; }
 }
 html[data-theme="dark"] .inv-affil { border-color: #2b3a47; color: #93a6b4; }
 @media print { .inv-affil { color: #444 !important; border-color: #999 !important; } }
+
+/* phone fields stay left-to-right so a leading + never jumps, but sit on the
+   label side in Arabic rather than floating to the far left of the form. */
+html[dir="rtl"] input[dir="ltr"] { text-align: right; }
