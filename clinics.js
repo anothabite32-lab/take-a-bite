@@ -801,16 +801,19 @@
       var rows = p.it.map(function (r, i) {
         return '<tr><td>' + (i + 1) + '. ' + esc(r[0]) + '</td><td class="px">' + money(r[1]) + '</td></tr>';
       }).join('');
+      var pub = isPublic(c);
+      var contactLine = c.whatsapp ? (ar ? 'واتساب ' : 'WhatsApp ') + '+' + digits(c.whatsapp)
+        : (c.phone ? (ar ? 'هاتف ' : 'Tel ') + c.phone : '');
       var clinicLine = [
-        nm(c),
+        pub ? '' : nm(c),
         [c.area, c.city].filter(Boolean).join(', '),
-        c.whatsapp ? (ar ? 'واتساب ' : 'WhatsApp ') + '+' + digits(c.whatsapp) : '',
+        contactLine,
         c.instapay_handle ? t('inv_paid') + ': ' + c.instapay_handle : ''
       ].filter(Boolean).map(function (x) { return '<div>' + esc(x) + '</div>'; }).join('');
 
       var html = '<div class="inv" id="invRoot">' +
         '<div class="inv-head">' +
-          '<div><div class="inv-brand">Take-a-Bite</div><div class="inv-clinic">' + clinicLine + '</div></div>' +
+          '<div><div class="inv-brand">' + esc(pub ? nm(c) : 'Take-a-Bite') + '</div><div class="inv-clinic">' + clinicLine + '</div></div>' +
           '<div class="inv-qid"><b>' + esc(p.id) + '</b>' + esc(dstr) + '</div>' +
         '</div>' +
         '<div class="inv-pt"><b>' + esc(t('inv_to')) + ':</b> ' + esc(p.n) + (p.p ? ' &middot; ' + esc(p.p) : '') + '</div>' +
@@ -823,7 +826,9 @@
         (p.nt ? '<div class="inv-pt" style="margin-top:10px">' + esc(p.nt) + '</div>' : '') +
         (feeApplies() ? '<div class="cl-fee">' + esc(feeText()) + '</div>' : '') +
         '<div class="inv-small">' + esc(t('inv_small')) + '</div>' +
-        (isPublic(c) ? '' : '<div class="powered">' + esc(t('powered')) + ' <a href="' + esc(new URL('index.html', location.href).toString()) + '">Take-a-Bite</a></div>') +
+        (pub
+          ? '<div class="inv-affil">' + esc(t('affil').replace('{c}', nm(c))) + '</div>'
+          : '<div class="powered">' + esc(t('powered')) + ' <a href="' + esc(new URL('index.html', location.href).toString()) + '">Take-a-Bite</a></div>') +
       '</div>';
 
       if (fresh) {
@@ -1274,6 +1279,8 @@
   T.en.inv_bad = 'This invoice link is damaged or was cut short. Ask the clinic for a new one.';
   T.ar.inv_bad = 'رابط الفاتورة تالف أو مبتور. اطلب من العيادة رابطاً جديداً.';
 
+  T.en.affil = 'Made with the Take-a-Bite clinic tool. Not affiliated with {c}.';
+  T.ar.affil = '\u0623\u064f\u0646\u0634\u0626\u062a \u0628\u0623\u062f\u0627\u0629 Take-a-Bite \u0644\u0644\u0639\u064a\u0627\u062f\u0627\u062a. \u0644\u0627 \u0639\u0644\u0627\u0642\u0629 \u0644\u0647\u0627 \u0628\u0640 {c}.';
   T.en.inv_copy2_sub_call = 'Call the clinic with the totals, or copy the summary.';
   T.ar.inv_copy2_sub_call = '\u0627\u062a\u0635\u0644 \u0628\u0627\u0644\u0639\u064a\u0627\u062f\u0629 \u0628\u0627\u0644\u0625\u062c\u0645\u0627\u0644\u064a\u060c \u0623\u0648 \u0627\u0646\u0633\u062e \u0627\u0644\u0645\u0644\u062e\u0635.';
   T.en.pub_badge = 'Public'; T.ar.pub_badge = '\u062d\u0643\u0648\u0645\u064a';

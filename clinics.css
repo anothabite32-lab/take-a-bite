@@ -415,3 +415,10 @@ html[data-theme="dark"] .res-mid { background: #2a2417; }
 html[data-theme="dark"] .res-high { background: #2c1c19; }
 
 .cl-badge.pub2 { background: #dfe9f4; color: #2c5f83; }
+
+.inv-affil {
+  margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--cream);
+  font-size: .7rem; line-height: 1.5; color: var(--muted); text-align: center;
+}
+html[data-theme="dark"] .inv-affil { border-color: #2b3a47; color: #93a6b4; }
+@media print { .inv-affil { color: #444 !important; border-color: #999 !important; } }
